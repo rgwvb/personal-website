@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Hank • 畢業學分管理</title>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>亞東學分管理系統</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#182538;font:15px/1.6 system-ui,sans-serif;--c:#087861;--light:#ddf7ee;--dark:#0d3835}body.lab{--c:#6448cf;--light:#eee9ff;--dark:#282052}header{background:white;border-bottom:1px solid #dee4ec}nav,main{width:min(1140px,93%);margin:auto}nav,.row,label,article{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{padding:18px 0}strong{font-size:22px;letter-spacing:-1px}strong b{background:var(--c);color:white;padding:3px 10px;border-radius:10px;margin-right:7px}button,input,select{font:inherit;color:inherit;padding:9px 13px;border-radius:10px;border:1px solid #dfe4ec;background:white;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600;font-size:14px}button:hover{box-shadow:0 0 0 2px #a2b5c455}.tabs{background:#f1f4f8;border-radius:13px;padding:4px}.tabs button{border:none;background:none}.tabs .on,.btn{background:var(--c);color:white;border-color:transparent}main{padding:30px 0}h1,h2,p{margin:0}h1{font-size:29px}h2{font-size:18px;margin-bottom:14px}small,.muted,footer{color:#667589;font-size:13px}.grid{display:grid;grid-template-columns:1.65fr 1fr;gap:18px;margin:20px 0}.card{padding:24px;background:white;border:1px solid #e0e6ec;border-radius:20px;min-width:0}.hero{background:radial-gradient(ellipse at top right,#ffffff18,transparent 65%),var(--dark);color:white;border:none}.hero small{color:#d8e5ef}.big{font-size:clamp(32px,4vw,48px);font-weight:700;letter-spacing:-1px;line-height:1.4}.tag{display:inline-block;background:var(--light);color:var(--c);font-weight:600;padding:4px 10px;border-radius:8px;font-size:13px}.stats{display:flex;gap:14px;margin:18px 0;flex-wrap:wrap}.stats div{flex:1}.stats b{display:block;font-size:19px}label{margin:10px 0}label input{width:50%;text-align:right}input[type=range],input[type=checkbox]{accent-color:var(--c)}input[type=range]{width:100%;padding:0}input[type=checkbox]{width:20px;height:20px;flex:none;cursor:pointer}article{border-top:1px solid #edf0f3;padding:11px 0;flex-wrap:wrap}article div{flex:1;min-width:95px;overflow-wrap:anywhere}article button{border:none;color:#758194;padding:3px 6px}form{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}form input{flex:1;min-width:100px}progress{width:100%;accent-color:var(--c);height:13px}.circle{height:126px;width:126px;flex:none;border-radius:50%;display:grid;place-items:center}.circle b{background:var(--dark);border-radius:50%;width:102px;line-height:102px;text-align:center;font-size:26px}footer{text-align:center;padding:10px}svg{width:100%;display:block}a{color:var(--c)}@media(max-width:760px){.grid{grid-template-columns:1fr}.card{padding:18px}nav{flex-wrap:wrap}.tabs{order:3;width:100%;display:flex}.tabs button{flex:1;padding:9px 0}h1{font-size:23px}.stats b{font-size:16px}main{padding-top:18px}.circle{width:100px;height:100px}.circle b{width:80px;line-height:80px;font-size:21px}.row{flex-wrap:wrap}}
 </style>
@@ -46,9 +46,9 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 }
 @media print{#dock,#backups,#mode,#importBox{display:none!important}}
 </style>
-<header><nav><strong><b>H</b> Hank Studio</strong><button onclick="window.print()">列印 / PDF</button></nav></header>
-<main><div class=row><div><h1>畢業學分管理</h1><small>亞東科技大學 · 113 學年度日四技<br>電子工程系主修 · 工業管理系輔系</small></div><button id=mode onclick="switchMode()"></button></div>
-<details class=card id=importBox style="margin-top:18px"><summary style="font-weight:bold;color:#235bc1">匯入成績單（CSV 或貼上）</summary>
+<header><nav><h1 style="font-size:clamp(15px,4.5vw,21px)">亞東學分管理系統</h1><button onclick="window.print()">列印 / PDF</button></nav></header>
+<main><div class=row><div><h2 style="font-size:19px;margin:0" id=profile></h2><small>學生自製工具 · 非校方正式畢業審查</small></div><button id=mode onclick="switchMode()"></button></div>
+<details class=card id=settings style="margin-top:14px"><summary>設定</summary></details><details class=card id=importBox style="margin-top:18px"><summary style="font-weight:bold;color:#235bc1">匯入成績單（CSV 或貼上）</summary>
 <p style="margin:10px 0">選擇 UTF-8 CSV、TSV，或從校務系統複製整張表貼到下方。只在此裝置處理，確認後合併至「我的紀錄」。</p>
 <input type=file id=upload accept=".csv,.tsv,.txt" aria-label="成績單檔案"> <button onclick="sample()">下載空白 CSV 範本</button>
 <textarea style="width:100%;height:82px;padding:10px;border-radius:10px;border:1px solid #c5d3ea;margin:12px 0;font:inherit" id=raw aria-label="貼上成績單" placeholder="學期,類別,課號,課程名稱,學分,學期成績&#10;1131,專業必修,1ET1003,微積分,3,70"></textarea>
@@ -64,30 +64,57 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 <div class=card id=scope><b>檢核範圍</b><p>通識 28、專業必修 58、專業選修至少 42 學分。核心四類各一門，博雅至少兩類共 8 學分。各類超修不互抵。零學分課另列。</p><p>本頁依 <a href="https://en.aeust.edu.tw/var/file/47/1047/img/909854282.pdf" target="_blank" rel="noopener">113 學年度課程計畫總表</a> 試算。抵免、跨系選修、重修及其他畢業條件請依學校審核。</p></div><footer id=foot>示範和個人紀錄分開保存在本機瀏覽器，不會讀取學校帳號。</footer></main><div id=dock role=navigation aria-label="學分功能"></div>
 <script>
 const $=id=>document.getElementById(id),terms='一上 一下 二上 二下 三上 三下 四上 四下'.split(' '),cats=['基礎通識','核心通識','博雅通識','專業必修','專業選修','零學分課','輔系'],statusList=['未修','修習中','已通過','未通過','預排'],areas=['知識創新','公民素養','歷史文化','經典閱讀','科學與社會','哲學與道德思考','文學與藝術','生涯發展','專業選修','輔系必修','輔系選修','輔系待確認'],req=[12,8,8,58,42],esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+const custom=read('aeust-general',!read('hank113mine',null)),config=read('aeust-settings',{dept:'',year:115,goals:[0,0,0,0,0]})
+const mineKey=custom?'aeust-credits':'hank113mine',yr=custom?config.year:113
+if(custom){
+ base.length=0
+ req.splice(0,5,...config.goals)
+ areas.splice(0,areas.length,...cats.slice(0,6),'輔系必修','輔系選修','輔系待確認')
+ $('pts').min=0
+ $('scope').innerHTML='<b>通用版檢核範圍</b><p>按自訂分類門檻加總，超修不跨類抵免。零學分課單獨列出。實習、指定科目、證照及其他條件請依所屬學系公告確認。</p>'
+ $('importBox').querySelector('small').textContent='支援入學起四學年的 6 欄或 9 欄表格。選修別請使用基礎通識、核心通識、博雅通識、專業必修、專業選修、輔系必修或輔系選修。無成績暫列在修，請自行確認。'
+ $('more').querySelector('small').textContent='重修請更新原紀錄。分學期的同名課程請加註上下學期。'
+ $('more').querySelector('summary').textContent='＋ 新增課程'
+}
+const total=req.reduce((a,b)=>a+b,0)
+$('profile').textContent=custom?(config.dept||'通用版')+' · '+yr+' 學年度入學'+(total?' · '+total+' 學分':' · 請設定學分門檻'):'113 學年度 · 電子工程系日四技範本'
+$('settings').innerHTML='<summary>學系與學分設定</summary>'+(custom?'<form id="prefs" style="display:block"><label>學系<input id="dept" maxlength="40" placeholder="輸入系名"></label><label>入學年度（民國）<input id="year" required type=number min=100 max=150 value="'+yr+'"></label>'+req.map((v,i)=>'<label>'+cats[i]+'<input id="r'+i+'" type=number min=0 max=300 required value="'+v+'"></label>').join('')+'<p>請依課程表填寫，主修目標為以上五類合計。<b id="sum"></b></p><button class=btn>儲存設定</button></form>':'<p>本範本預載電子工程系必修及工管輔系設定。</p>')+'<button onclick="toggleProfile()">'+(custom?'切換至 113 電子系範本':'切換至其他學系通用版')+'</button><p><small>範本與通用版分開保存。通用版限一份個人紀錄，變更學系前請備份。</small></p>'
+$('settings').open=custom&&!total
+function toggleProfile(){localStorage.setItem('aeust-general',JSON.stringify(!custom));location.replace(location.pathname+'#mine');location.reload()}
+if(custom){
+ $('dept').value=config.dept
+ let values=()=>req.map((_,i)=>+$('r'+i).value)
+ $('prefs').oninput=()=>$('sum').textContent=' 合計 '+values().reduce((a,b)=>a+b,0)+' 學分'
+ $('prefs').oninput()
+ $('prefs').onsubmit=e=>{e.preventDefault();if(!values().some(Boolean))return alert('請至少設定一個學分門檻');localStorage.setItem('aeust-settings',JSON.stringify({dept:$('dept').value.trim(),year:+$('year').value,goals:values()}));location.reload()}
+}
+
+function minorType(g){return ['必修','選修','待確認'][g-6]}
 function opts(a,v=-3,all=''){return (all?'<option value="-1">'+all+'</option>':'')+a.map((x,i)=>'<option value="'+i+'" '+(i==v?'selected':'')+'>'+x+'</option>').join('')}
-for(let [id,a,b] of [['term',terms,'全部學期'],['cat',cats,'全部類別'],['filter',[...statusList,'尚未通過（含未修）'],'全部狀態'],['season',terms],['kind',areas.map((x,i)=>i>=8?x:(i<4?'核心・':'博雅・')+x)],['state',statusList]])$(id).innerHTML=opts(a,-3,b)
-function seed(demo){let a=base.map(([n,u,t,k,id])=>({n,u,t,k,id,s:demo?(t<4?2:t==4?1:0):0}))
+for(let [id,a,b] of [['term',terms,'全部學期'],['cat',cats,'全部類別'],['filter',[...statusList,'尚未通過（含未修）'],'全部狀態'],['season',terms],['kind',areas.map((x,i)=>custom||i>=8?x:(i<4?'核心・':'博雅・')+x)],['state',statusList]])$(id).innerHTML=opts(a,-3,b)
+function seed(demo){if(custom)return [];let a=base.map(([n,u,t,k,id])=>({n,u,t,k,id,s:demo?(t<4?2:t==4?1:0):0}))
 if(demo)['創意思考','公民與社會','臺灣史','經典選讀','科技與生活','法律與生活','電影賞析','職涯探索','嵌入式系統','感測技術','物聯網實務','數位訊號處理','電子設計實務','機器學習'].forEach((n,i)=>{let t=[0,2,3,3,4,5,6,7,2,2,3,3,4,4][i];a.push({n,u:i<8?2:3,t,k:i<4?1:i<8?2:4,g:Math.min(i,8),s:t<4?2:t==4?1:0})});return a}
-function hasMine(){try{return !!localStorage.getItem("hank113mine")}catch{return false}}
-let demo=location.hash=='#demo'||(location.hash!='#mine'&&!hasMine()),rows;const key=()=>demo?'hank113demo':'hank113mine'
+function hasMine(){try{return !!localStorage.getItem(mineKey)}catch{return false}}
+let demo=!custom&&(location.hash=='#demo'||(location.hash!='#mine'&&!hasMine())),rows;const key=()=>demo?'hank113demo':mineKey
 function load(){try{rows=JSON.parse(localStorage.getItem(key()))||seed(demo)}catch{rows=seed(demo)}draw()}
 function clearFilters(){for(let x of ['term','cat','filter'])$(x).value=-1;$('search').value=''}
 function switchMode(){demo=!demo;history.replaceState(null,'',demo?'#demo':'#mine');clearFilters();load()}
 function update(){try{localStorage.setItem(key(),JSON.stringify(rows))}catch{$('foot').textContent='無法儲存，關閉後將遺失變更。'}draw()}
 function calc(future,plan=false){let a=rows.filter(x=>x.s==2||future&&x.s==1||plan&&x.s==4),sum=k=>a.filter(x=>x.k==k).reduce((s,x)=>s+x.u,0),nums=req.map((r,k)=>Math.min(r,sum(k)))
-nums[1]=areas.slice(0,4).reduce((s,_,i)=>s+Math.min(2,a.filter(x=>x.g==i).reduce((v,x)=>v+x.u,0)),0)
-return {nums,total:nums.reduce((s,x)=>s+x,0),b:new Set(a.filter(x=>x.k==2).map(x=>x.g)).size,z:base.filter(x=>x[3]==5).length-a.filter(x=>x.k==5).length}}
-function draw(){$('mode').textContent=demo?'示範中 · 切換我的紀錄':'我的紀錄 · 查看示範';let a=calc(false),b=calc(true),pct=Math.floor(a.total/128*100),left=128-a.total
+if(!custom)nums[1]=areas.slice(0,4).reduce((s,_,i)=>s+Math.min(2,a.filter(x=>x.g==i).reduce((v,x)=>v+x.u,0)),0)
+return {nums,total:nums.reduce((s,x)=>s+x,0),b:new Set(a.filter(x=>x.k==2).map(x=>x.g)).size,z:custom?rows.filter(x=>x.k==5&&x.s!=2).length:base.filter(x=>x[3]==5).length-a.filter(x=>x.k==5).length}}
+function draw(){$('mode').hidden=custom;$('mode').textContent=demo?'示範中 · 切換我的紀錄':'我的紀錄 · 查看示範';let a=calc(false),b=calc(true),pct=total?Math.floor(a.total/total*100):0,left=total-a.total
 let minors=rows.filter(x=>x.k==6),ms=v=>minors.filter(x=>x.s==v).reduce((n,x)=>n+x.u,0),all=calc(true,true).total
 let goal=20
 try{let v=Number(localStorage.getItem(key()+'minorTarget'));if(Number.isInteger(v)&&v>=20&&v<=100)goal=v}catch{}
 const kindOf=x=>x.im||(x.code=='1IM1065'||x.n=='工業管理導論'?'必修':'待確認')
 const credits=(s,k)=>minors.filter(x=>Number(x.s)===s&&kindOf(x)!='待確認'&&(!k||kindOf(x)==k)).reduce((a,x)=>a+x.u,0)
 const passed=credits(2),taking=credits(1),planned=credits(4),gap=v=>Math.max(0,goal-v)
-$('minor').innerHTML=`<div class=row><b>電子工程系主修　含預排全過後 ${all} / 128</b><span class=tag>仍缺 ${128-all} 學分</span></div>
-<div class=bar><i style="width:${a.total/128*100}%"></i><em style="width:${(all-a.total)/128*100}%"></em></div>
+$('minor').innerHTML=`<div class=row><b>主修　含預排全過後 ${all} / ${total||"—"}</b><span class=tag>仍缺 ${total-all} 學分</span></div>
+<div class=bar><i style="width:${a.total/(total||1)*100}%"></i><em style="width:${(all-a.total)/(total||1)*100}%"></em></div>
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:22px 0">
-<div class=row><h2 style="margin:0;color:#086859">工業管理系輔系</h2><label>目標學分 <input style="width:82px" type=number min=20 max=100 value="${goal}" onchange="if(this.checkValidity() && this.value){try{localStorage.setItem(key()+'minorTarget',this.value)}catch{alert('無法儲存設定')}}draw()"></label></div>
+<div class=row><h2 style="margin:0;color:#086859">${custom?'輔系':'工業管理系輔系'}</h2><label>目標學分 <input style="width:82px" type=number min=20 max=100 value="${goal}" onchange="if(this.checkValidity() && this.value){try{localStorage.setItem(key()+'minorTarget',this.value)}catch{alert('無法儲存設定')}}draw()"></label></div>
 <small>預設採校定下限 20 學分。請依適用年度的 <a href="https://acea.aeust.edu.tw/p/412-1053-5381.php" target="_blank" rel="noopener">系定課表</a> 核對指定科目及目標。主輔系相同必修不可兼計。</small>
 <div class=stats><div><small>已通過</small><b>${passed} / ${goal}</b></div><div><small>修習中</small><b>${taking}</b></div><div><small>預排</small><b>${planned}</b></div><div><small>目前尚缺</small><b>${gap(passed)}</b></div></div>
 <div class=bar><i style="background:#086859;width:${100*passed/goal}%"></i><em style="width:${100*(taking+planned)/goal}%"></em></div>
@@ -96,12 +123,13 @@ $('minor').innerHTML=`<div class=row><b>電子工程系主修　含預排全過�
 ${minors.map(x=>{let i=rows.indexOf(x);return `<article><span class=tag>${terms[x.t]}</span><div><b>${esc(x.n)}</b><small>${esc(x.code||'手動新增')} · ${x.u} 學分${x.mid?' · 期中 '+esc(x.mid):''}</small></div><select aria-label="輔系認列" onchange="rows[${i}].im=this.value;update()">${['必修','選修','待確認'].map(k=>'<option '+(kindOf(x)==k?'selected':'')+'>'+k+'</option>').join('')}</select><select aria-label="輔系修課狀態" class=s${x.s} onchange="rows[${i}].s=+this.value;update()">${opts(statusList,x.s)}</select></article>`}).join('')||'<p>還沒有輔系課程。可匯入成績單或在下方新增。</p>'}
 <button onclick="addMinor()">＋ 新增輔系課程</button>`
 $('badge').textContent=demo?'模擬成績・非本人紀錄':'我的紀錄・手動輸入';
-$('hero').innerHTML=`<h2>${demo?'模擬成績':'我的紀錄'}　／　已通過計入學分</h2><div class=row><div class=big>${a.total} <span style="font-size:22px">/ 128</span></div><div class=circle style="background:conic-gradient(#79e1cf ${pct}%,#ffffff22 0)"><b>${pct}%</b></div></div><div class=stats><div><small>尚缺學分</small><b>${left} 學分</b></div><div><small>在修全過後</small><b>${b.total} 學分</b></div><div><small>零學分待修</small><b>${a.z} 門</b></div></div><div id=msg>博雅已涵蓋 ${a.b} 類（至少 2 類） · ${left||a.b<2||a.z?'尚有條件待完成':'表列條件已滿，請向系辦確認'}</div>`
-$('bars').innerHTML='<div class=row><h2>分類進度</h2><small>🟦 已通過　🟩 在修可補</small></div>'+req.map((r,i)=>`<div class=row><b>${cats[i]}</b><small>${a.nums[i]} / ${r}　缺 ${r-a.nums[i]}</small></div><div class=bar><i style="width:${100*a.nums[i]/r}%"></i><em style="width:${100*(b.nums[i]-a.nums[i])/r}%"></em></div>`).join('')
-$('notice').textContent='尚缺核心類別：'+(areas.slice(0,4).filter((_,i)=>!rows.some(x=>x.g==i&&x.u>=2&&x.s==2)).join('、')||'無')+'。'
+$('hero').innerHTML=`<h2>${demo?'模擬成績':'我的紀錄'}　／　已通過計入學分</h2><div class=row><div class=big>${a.total} <span style="font-size:22px">/ ${total||"—"}</span></div><div class=circle style="background:conic-gradient(#79e1cf ${pct}%,#ffffff22 0)"><b>${pct}%</b></div></div><div class=stats><div><small>尚缺學分</small><b>${left} 學分</b></div><div><small>在修全過後</small><b>${b.total} 學分</b></div><div><small>零學分待修</small><b>${a.z} 門</b></div></div><div id=msg>博雅已涵蓋 ${a.b} 類（至少 2 類） · ${left||a.b<2||a.z?'尚有條件待完成':'表列條件已滿，請向系辦確認'}</div>`
+if(custom)$('msg').textContent=total?'依自訂分類試算，超修不跨類計入。':'請先填寫上方學分設定。'
+$('bars').innerHTML='<div class=row><h2>分類進度</h2><small>🟦 已通過　🟩 在修可補</small></div>'+req.map((r,i)=>`<div class=row><b>${cats[i]}</b><small>${a.nums[i]} / ${r}　缺 ${r-a.nums[i]}</small></div><div class=bar><i style="width:${100*a.nums[i]/(r||1)}%"></i><em style="width:${100*(b.nums[i]-a.nums[i])/(r||1)}%"></em></div>`).join('')
+$('notice').textContent=custom?'':'尚缺核心類別：'+(areas.slice(0,4).filter((_,i)=>!rows.some(x=>x.g==i&&x.u>=2&&x.s==2)).join('、')||'無')+'。'
 let f=+$('filter').value
 $('list').innerHTML=rows.map((x,i)=>({...x,i})).filter(x=>($('term').value<0||x.t==$('term').value)&&($('cat').value<0||x.k==$('cat').value)&&(f<0||x.s==f||f==5&&x.s!=2)&&(x.n+(x.id||'')).includes($('search').value.trim())).sort((a,b)=>a.t-b.t).map(x=>`<article><span class=tag>${terms[x.t]}</span><div><b>${esc(x.actual||x.n)}</b><small>${cats[x.k]} · ${x.id?.replace('1C1100','1CI100')||areas[x.g]}${x.mid?' · 期中 '+esc(x.mid):''}${x.grade&&x.grade!='--'?' · 學期 '+esc(x.grade):''}</small></div>${x.u} 學分<select aria-label="課程狀態" class=s${x.s} onchange="rows[${x.i}].s=+this.value;update()">${opts(statusList,x.s)}</select>${x.id?'':`<button onclick="if(confirm('刪除這門課？')){rows.splice(${x.i},1);update()}">刪除</button>`}</article>`).join('')||'沒有符合的課程。請調整篩選或新增課程。'}
-$('entry').onsubmit=e=>{e.preventDefault();let n=$('titleBox').value.trim(),norm=x=>x.normalize('NFKC').replace(/\s/g,'').toLowerCase(),g=+$('kind').value,u=+$('pts').value;if(!n||rows.some(x=>norm(x.n)==norm(n)))return alert('請填寫未重複的課名，同名重修請更新原課程。');if(g<4&&u!=2)return alert('範例課程表每門核心通識為 2 學分。');rows.push({n,u,t:+$('season').value,k:g>=9?6:g<4?1:g<8?2:4,g:g>=9?9:g,im:g>=9?['必修','選修','待確認'][g-9]:undefined,s:+$('state').value});clearFilters();$('titleBox').value='';update()}
+$('entry').onsubmit=e=>{e.preventDefault();let n=$('titleBox').value.trim(),norm=x=>x.normalize('NFKC').replace(/\s/g,'').toLowerCase(),g=+$('kind').value,u=+$('pts').value;if(!n||rows.some(x=>norm(x.n)==norm(n)))return alert('請填寫未重複的課名，同名重修請更新原課程。');if(custom){if(g==5?u!==0:u<=0)return alert('請確認零學分課程及學分數');rows.push({n,u,t:+$('season').value,k:g>=6?6:g,g,im:minorType(g),s:+$('state').value});clearFilters();$('titleBox').value='';update();return}if(g<4&&u!=2)return alert('範例課程表每門核心通識為 2 學分。');rows.push({n,u,t:+$('season').value,k:g>=9?6:g<4?1:g<8?2:4,g:g>=9?9:g,im:g>=9?['必修','選修','待確認'][g-9]:undefined,s:+$('state').value});clearFilters();$('titleBox').value='';update()}
 let draft=null,backup=null
 function sample(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff學期,類別,課號,課程名稱,學分,學期成績\r\n'],{type:'text/csv'}));a.download='AEUST.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function invalidate(){draft=null;$('report').textContent=$('sheet').textContent='';$('apply').hidden=true}
@@ -118,7 +146,7 @@ function parse(text){
  if(q)throw Error('引號未閉合，請檢查原稿')
  return out
 }
-function mine(){return JSON.parse(localStorage.getItem('hank113mine'))||seed(false)}
+function mine(){return JSON.parse(localStorage.getItem(mineKey))||seed(false)}
 const norm=s=>String(s).normalize('NFKC').replace(/\s/g,'').toLowerCase()
 function processData(text,data){
  let log=[],count=0,errors=0
@@ -128,11 +156,17 @@ function processData(text,data){
  try{
  let [t,k,id,n,u,r]=line
  if(line.length==9){n=line[5];u=line[6];r=line[8]}else if(line.length!=6)throw Error('需 6 或 9 欄')
- if(!/^11[3-6][12]$/.test(t)||!n||!id||!/^\d+$/.test(u)||+u>12)throw Error('檢查學期、課號、課名與學分')
- let s=r=='--'||!r?(+t>1151?4:1):r=='預排'?4:['通過','及格'].includes(r)?2:['未通過','不及格'].includes(r)?3:['修習中','在修'].includes(r)?1:/^\d+(\.\d+)?$/.test(r)&&+r<=100?(+r>=60?2:3):0
+ if(!/^\d{3}[12]$/.test(t)||+t.slice(0,3)<yr||+t.slice(0,3)>=yr+4||!n||!id||!/^\d+$/.test(u)||+u>12)throw Error('檢查學期、課號、課名與學分')
+ let s=r=='--'||!r?(!custom&&+t>1151?4:1):r=='預排'?4:['通過','及格'].includes(r)?2:['未通過','不及格'].includes(r)?3:['修習中','在修'].includes(r)?1:/^\d+(\.\d+)?$/.test(r)&&+r<=100?(+r>=60?2:3):0
  if(!s)throw Error('成績不明')
- let term=(+t.slice(0,3)-113)*2+(+t[3]-1),mid=line.length==9&&line[7]!='--'?line[7]:'',code=id.toUpperCase().replace(/^1CI100/,'1C1100'),x=data.find(x=>x.id&&x.t==term&&(code==x.id||code.startsWith(x.id)&&/^1CC(1998|1030)/.test(code))),fresh=false
- if(x){if(+u!=x.u)throw Error('與必修表學分不符')}
+ let term=(+t.slice(0,3)-yr)*2+(+t[3]-1),mid=line.length==9&&line[7]!='--'?line[7]:'',code=id.toUpperCase().replace(/^1CI100/,'1C1100'),x=data.find(x=>x.id&&x.t==term&&(code==x.id||code.startsWith(x.id)&&/^1CC(1998|1030)/.test(code))),fresh=false
+ if(custom){
+ let g=k.includes('輔系')?(k.includes('必修')?6:k.includes('選修')?7:8):!+u?5:cats.slice(0,5).findIndex(c=>k.includes(c))
+ if(g<0)throw Error('請核對課程類別')
+ x=data.find(a=>a.t===term&&(a.code===code||norm(a.n)===norm(n)))
+ if(x&&(x.k!==Math.min(g,6)||x.u!==+u))throw Error('課程資料不一致')
+ if(!x&&+u&&data.some(a=>a.t!==term&&a.code===code&&norm(a.n)===norm(n)&&a.s===2&&a.k===4))throw Error("跨學期同名選修，請手動核對");if(!x){fresh=true;x={n,t:term,u:+u,k:Math.min(g,6),g,code,im:minorType(g)};data.push(x)}
+ }else if(x){if(+u!=x.u)throw Error('與必修表學分不符')}
  else{
  let cat=k.includes('輔系')||code=='1IM1065'?6:k.includes('核心')?1:k.includes('博雅')?2:k.includes('專業選修')?4:-1,g=cat==6?9:cat==4?8:areas.findIndex((z,j)=>j<8&&n.includes(z))
  if(cat<0||!+u||cat==1&&(g<0||g>3||+u!=2)||cat==2&&(g<4||g>7))throw Error('請核對課號、學期或通識領域')
@@ -158,36 +192,37 @@ function previewData(){
 function commit(){
  if(!draft)return
  if(JSON.stringify(mine())!==JSON.stringify(draft.before)){previewData();$('report').textContent+=' 紀錄已變更，請重新確認。';return}
- try{localStorage.setItem('hank113mine',JSON.stringify(draft.data))}catch{$('report').textContent='儲存失敗，未匯入。';return}
+ try{localStorage.setItem(mineKey,JSON.stringify(draft.data))}catch{$('report').textContent='儲存失敗，未匯入。';return}
  backup=draft;demo=false;history.replaceState(null,'','#mine');rows=draft.data;clearFilters();cancelImport();draw();$('undo').hidden=false;$('report').textContent='已合併 '+backup.count+' 筆，請查看下方個人紀錄。'
 }
-function undoImport(){if(backup&&confirm('回到匯入前的個人紀錄？匯入後的修改也會復原。')){localStorage.setItem('hank113mine',JSON.stringify(backup.before));demo=false;clearFilters();load();backup=null;$('undo').hidden=true;cancelImport()}}
+function undoImport(){if(backup&&confirm('回到匯入前的個人紀錄？匯入後的修改也會復原。')){localStorage.setItem(mineKey,JSON.stringify(backup.before));demo=false;clearFilters();load();backup=null;$('undo').hidden=true;cancelImport()}}
 
 const symbols=['M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z','M2 9L12 4L22 9L12 14ZM6 11V17Q12 22 18 17V11M22 9V16','M8 5H21M8 12H21M8 19H21M3 5H4M3 12H4M3 19H4','M12 16V3M6 9L12 3L18 9M3 15V21H21V15']
 $('dock').innerHTML=['總覽','輔系','課程','匯入'].map((label,i)=>`<button onclick="page(${i})"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${symbols[i]}"/></svg>${label}</button>`).join('')
 function page(i){document.body.dataset.page=i;Array.from($('dock').children).forEach((b,j)=>{b.className=i===j?'active':'';b.setAttribute('aria-pressed',String(i===j))});if(i===3)$('importBox').open=true;window.scrollTo(0,0)}
-function addMinor(){if(window.innerWidth<=780)page(2);clearFilters();$('cat').value='6';$('kind').value='9';$('more').open=true;draw();$('titleBox').focus()}
+function addMinor(){if(window.innerWidth<=780)page(2);clearFilters();$('cat').value='6';$('kind').value=custom?'6':'9';$('more').open=true;draw();$('titleBox').focus()}
 function backupFile(){
- let blob=new Blob([JSON.stringify({type:'HankCredits1',rows,goal:Number(localStorage.getItem(key()+'minorTarget'))||20})],{type:'application/json'})
- let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Hank-'+(demo?'Demo':'Credits')+'-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ let blob=new Blob([JSON.stringify({type:custom?'AEUST1':'HankCredits1',settings:custom?config:null,rows,goal:Number(localStorage.getItem(key()+'minorTarget'))||20})],{type:'application/json'})
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='AEUST-'+(demo?'Demo':'Credits')+'-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 async function restoreFile(input){
  try{
  let file=input.files[0];if(!file)return;if(file.size>1000000)throw Error()
- let {type,rows:items,goal}=JSON.parse(await file.text())
- if(type!=='HankCredits1'||!Number.isInteger(goal)||goal<20||goal>100||!Array.isArray(items)||items.length<base.length)throw Error()
+ let {type,rows:items,goal,settings}=JSON.parse(await file.text())
+ if(custom!==(type==='AEUST1'))return alert('請先切換至備份所用的通用版或電子系範本。');if(custom&&(!settings||typeof settings.dept!='string'||!Number.isInteger(settings.year)||!Array.isArray(settings.goals)||settings.goals.length!==5||!settings.goals.every(x=>Number.isInteger(x)&&x>=0&&x<=300)))throw Error();if(!['HankCredits1','AEUST1'].includes(type)||!Number.isInteger(goal)||goal<20||goal>100||!Array.isArray(items)||items.length<base.length)throw Error()
  for(let [i,x] of items.entries()){
  if(!x||typeof x.n!=='string'||!x.n||x.n.length>200||!Number.isInteger(x.u)||x.u<0||x.u>12||!Number.isInteger(x.t)||!terms[x.t]||!Number.isInteger(x.k)||!cats[x.k]||!Number.isInteger(x.s)||!statusList[x.s])throw Error()
  if(i<base.length){if(JSON.stringify([x.n,x.u,x.t,x.k,x.id])!==JSON.stringify(base[i]))throw Error()}
- else if(x.id!==undefined||!Number.isInteger(x.g)||!areas[x.g]||x.k!==(x.g<4?1:x.g<8?2:x.g===8?4:6))throw Error()
+ else if(x.id!==undefined||!Number.isInteger(x.g)||!areas[x.g]||x.k!==(custom?Math.min(x.g,6):x.g<4?1:x.g<8?2:x.g===8?4:6))throw Error()
  for(let k of ['grade','actual','mid','code','im'])if(x[k]!=null&&typeof x[k]!=='string')throw Error()
  if(x.im&&!['必修','選修','待確認'].includes(x.im))throw Error()
  }
  if(!confirm('將以備份內的 '+items.length+' 筆課程覆蓋「我的紀錄」。若需保留舊紀錄，請先取消並備份。'))return
- localStorage.setItem('hank113mine',JSON.stringify(items));localStorage.setItem('hank113mineminorTarget',String(goal));demo=false;backup=null;$('undo').hidden=true;cancelImport();clearFilters();load();page(0)
+ localStorage.setItem(mineKey,JSON.stringify(items));localStorage.setItem(mineKey+'minorTarget',String(goal));if(custom){localStorage.setItem('aeust-settings',JSON.stringify(settings));location.reload();return}demo=false;backup=null;$('undo').hidden=true;cancelImport();clearFilters();load();page(0)
  }catch{alert('讀取或儲存失敗，請確認選的是本系統的 JSON 備份，並開啟瀏覽器本機儲存。')}finally{input.value=''}
 }
 page(0)
 
 load()
 </script></html>
+
