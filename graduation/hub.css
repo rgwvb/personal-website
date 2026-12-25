@@ -1,0 +1,43 @@
+#studentHub{margin:18px 0;scroll-margin-top:90px}
+#studentHub .hubTabs{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}
+#studentHub .hubTabs button{flex:0 0 auto;white-space:nowrap;border-radius:9px;min-height:40px}
+#studentHub .hubTabs button[aria-selected=true]{color:#fff;background:#225dc2;border-color:#225dc2}
+.hubHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.hubHead h3{margin:0;font-size:18px}
+.hubNote{padding:10px 12px;background:#eef4fa;border-radius:10px;margin:10px 0;color:#405c79}
+.hubMetricGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+.hubMetricGrid>div{padding:13px;background:#f2f6fb;border-radius:12px}
+.hubMetricGrid b{display:block;font-size:23px;color:#183f69;font-variant-numeric:tabular-nums}
+.hubTableWrap{overflow:auto;border:1px solid #e0e8f1;border-radius:12px;margin:12px 0}
+.hubTable{width:100%;border-collapse:collapse;min-width:620px;font-size:13px}
+.hubTable th,.hubTable td{text-align:left;border-bottom:1px solid #e5ebf2;padding:9px;vertical-align:top}
+.hubTable th{background:#eef4fa;color:#385675}
+.hubTable td .hubSlot{display:block;border-radius:7px;background:#e8f0ff;padding:7px;margin:4px 0;white-space:normal}
+.hubTable td .hubSlot.collision{background:#ffebdf;color:#a63d19}
+.hubList{display:grid;gap:8px;margin:10px 0}
+.hubItem{border:1px solid #dce6ef;border-radius:12px;padding:11px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.hubItem b,.hubItem small{display:block;overflow-wrap:anywhere}
+.hubItem .hubActions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.hubItem .hubActions button{font-size:12px;padding:6px 9px;min-height:38px}
+.hubItem.overdue{border-left:4px solid #bd582d}
+.hubEmpty{padding:18px;text-align:center;color:#60748a;background:#f6f8fb;border-radius:10px}
+.hubForm{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+.hubForm label{display:grid;gap:4px;align-content:start;justify-content:stretch;min-width:0;font-size:13px}
+.hubForm label input,.hubForm label textarea,.hubForm label select{width:100%;min-width:0;font:inherit}
+.hubForm textarea{min-height:85px;border:1px solid #dce5ef;border-radius:8px;padding:10px}
+.hubForm .wide{grid-column:1/-1}
+#hubDialog{width:min(600px,calc(100% - 24px));max-height:85vh;overflow:auto;border:1px solid #d7e2ee;border-radius:17px;padding:20px;box-shadow:0 22px 70px #18324d36}
+#hubDialog::backdrop{background:#17304c70}
+.hubLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.hubLinks a{padding:12px;border:1px solid #dce5ef;border-radius:10px;color:#245da8;text-decoration:none}
+.hubTabs,.hubActions,.hubPrint{print-color-adjust:exact}
+#studentHub.hubDark{color-scheme:dark;background:#111d2b;color:#dce6f1;--ink:#e0e9f5;--subtle:#adc0d3;--line:#324960;--panel:#1d2c40;--c:#82afff}
+#studentHub.hubDark{background:#1d2c40;color:#e0e9f5;border-color:#324960}
+#studentHub.hubDark input,#studentHub.hubDark button,#studentHub.hubDark select,#studentHub.hubDark textarea{background:#263b51;color:#e0e9f5;border-color:#40556c}
+#studentHub.hubDark .hubMetricGrid>div,#studentHub.hubDark .hubNote,#studentHub.hubDark .hubEmpty,#studentHub.hubDark .hubTable th{background:#273a50;color:#dce6f1}
+#studentHub.hubDark .hubMetricGrid b{color:#a6c8ff}
+#studentHub.hubDark .hubTable td .hubSlot{background:#294c75;color:#e1efff}#studentHub.hubDark .hubTable td .hubSlot.collision{background:#703c2b;color:#fff0df}#studentHub.hubDark small{color:#b9cbdc}#studentHub.hubDark a{color:#a6c8ff}
+@media(max-width:780px){body:not([data-page="0"]) #studentHub{display:none}.hubItem{grid-template-columns:minmax(0,1fr)}.hubItem .hubActions{justify-content:flex-start}.hubForm{grid-template-columns:1fr}.hubForm label{width:100%}#studentHub .hubTabs button{min-height:44px}.hubTable{min-width:660px}}
+@media print{#hubDialog,#studentHub .hubTabs,#studentHub .hubActions,#studentHub button,#studentHub input,#studentHub select{display:none!important}}
+
+#hubPrintReport{display:none}@media print{body.hub-printing main>*{display:none!important}body.hub-printing #hubPrintReport{display:block!important}body.hub-printing #hubPrintReport article{display:block;break-inside:avoid;margin:10px 0}body.hub-printing #hubPrintReport p{margin:6px 0}}

@@ -46,7 +46,7 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 }
 @media print{#dock,#backups,#mode,#importBox{display:none!important}}
 </style>
-<header><nav><a class="brand" href="#mine" onclick="event.preventDefault();page(0);window.scrollTo({top:0,behavior:'smooth'})" aria-label="返回總覽"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 12L16 6l12 6-12 6-12-6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 15v7c4 4 10 4 14 0v-7M28 12v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><h1>畢業進度管理系統</h1><small>學分與畢業門檻管理</small></span></a><div class="header-actions"><button class="header-import" onclick="page(3);$('importBox').scrollIntoView({block:'start',behavior:'smooth'})"><span aria-hidden="true">＋</span> 匯入資料</button><button class="print-button" onclick="window.print()">列印 / PDF</button></div></nav><div class="desktop-nav" aria-label="頁面導覽"><a href="#road" onclick="event.preventDefault();$('road').scrollIntoView({behavior:'smooth'})">總覽</a><a class="audit-nav" href="#audit" onclick="event.preventDefault();$('audit').scrollIntoView({behavior:'smooth'})">畢業門檻</a><a href="#courses" onclick="event.preventDefault();$('courses').scrollIntoView({behavior:'smooth'})">修課清單</a><a href="#minor" onclick="event.preventDefault();$('minor').scrollIntoView({behavior:'smooth'})">輔系進度</a><a href="#settings" onclick="event.preventDefault();$('settings').open=true;$('settings').scrollIntoView({behavior:'smooth'})">設定</a></div></header>
+<header><nav><a class="brand" href="#mine" onclick="event.preventDefault();page(0);window.scrollTo({top:0,behavior:'smooth'})" aria-label="返回總覽"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 12L16 6l12 6-12 6-12-6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 15v7c4 4 10 4 14 0v-7M28 12v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><h1>畢業進度管理系統</h1><small>學分與畢業門檻管理</small></span></a><div class="header-actions"><button class="header-import" onclick="page(3);$('importBox').scrollIntoView({block:'start',behavior:'smooth'})"><span aria-hidden="true">＋</span> 匯入資料</button><button class="print-button" onclick="window.print()">列印 / PDF</button></div></nav><div class="desktop-nav" aria-label="頁面導覽"><a href="#road" onclick="event.preventDefault();$('road').scrollIntoView({behavior:'smooth'})">總覽</a><a class="audit-nav" href="#audit" onclick="event.preventDefault();$('audit').scrollIntoView({behavior:'smooth'})">畢業門檻</a><a href="#courses" onclick="event.preventDefault();$('courses').scrollIntoView({behavior:'smooth'})">修課清單</a><a href="#minor" onclick="event.preventDefault();$('minor').scrollIntoView({behavior:'smooth'})">輔系進度</a><a href="#settings" onclick="event.preventDefault();$('settings').open=true;$('settings').scrollIntoView({behavior:'smooth'})">設定</a><a href="#studentHub" onclick="page(0);requestAnimationFrame(()=>$(&quot;studentHub&quot;).scrollIntoView({block:&quot;start&quot;}))" aria-label="學生管理">學生管理</a></div></header>
 <style>
 #audit{margin:18px 0;overflow-wrap:anywhere}#audit [hidden]{display:none}#audit details{border-top:1px solid #e1e8f2;margin-top:15px;padding-top:6px}#audit summary,#estimate{color:#2258a7;font-weight:650}
 #checks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}#checks>div{padding:14px;background:#f1f6fc;border-radius:14px}#checks strong,#audit small{display:block}#checks strong small{display:inline}#checks progress{width:100%;accent-color:#098575;height:10px}
@@ -61,6 +61,10 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 <button type="button" onclick="page(3);$('importBox').open=true;$('importBox').scrollIntoView({block:'start'})">匯入更多成績</button>
 <details id="analyticsMethod"><summary>計算方式與資料限制</summary><p>百分制平均與 GPA 試算均按學分加權；納入有數字學期成績的已通過及未通過課程，包括 0 分。期中分數、未修、在修、預排、零學分及僅有通過／不及格文字的紀錄不納入。GPA 採亞東科大學則百分等第對照（80／70／60／50 分對應 4／3／2／1 點，低於 50 為 0），以已匯入紀錄試算，不是正式成績單。重修、暑修及未匯入紀錄可能造成差異，請以教務處為準。</p><a href="https://acea.aeust.edu.tw/var/file/53/1053/img/978/542071579.pdf#page=5" target="_blank" rel="noopener noreferrer">亞東科大學則 第34、37條 ↗</a></details>
 </section>
+<section class="card" id="studentHub" aria-label="學生學習與生涯管理"></section>
+<dialog id="hubDialog" aria-labelledby="hubDialogTitle"><h3 id="hubDialogTitle"></h3><form id="hubForm"><div id="hubFields" class="hubForm"></div><p id="hubDialogMessage" role="status"></p><button type="submit" class="btn">儲存</button> <button type="button" id="hubDialogCancel">取消</button></form></dialog>
+<section id="hubPrintReport"></section>
+<link rel="stylesheet" href="hub.css?v=3"><script src="hub-core.js?v=3"></script><script src="hub-ui.js?v=3"></script>
 <section class="card" id="schoolSources" aria-label="校方資料來源">
 <h2>校方資料與課程查詢</h2>
 <div class="schoolSourceGrid">
@@ -512,7 +516,7 @@ function renderAnalytics(){
  html+=results.map((b,i)=>'<div class="analyticsTerm"><b>'+termLabel(i)+'</b>'+(b.average===null?'<span>無數字成績</span>':'<progress aria-label="'+termLabel(i)+' 學期平均" max="100" value="'+b.average+'"></progress>')+'<span class="num">'+fmt(b.average)+'</span><span class="num">'+fmt(b.gpa)+'</span></div>').join('');
  $('analyticsResult').innerHTML=html;
 }
-function draw(){overview();renderAnalytics();$('mode').hidden=custom;$('mode').textContent=demo?'示範中 · 切換我的紀錄':'我的紀錄 · 查看示範';let a=calc(false),b=calc(true),pct=total?+(a.total/total*100).toFixed(1):0,left=total-a.total
+function draw(){overview();renderAnalytics();window.HubUI?.updateContext();$('mode').hidden=custom;$('mode').textContent=demo?'示範中 · 切換我的紀錄':'我的紀錄 · 查看示範';let a=calc(false),b=calc(true),pct=total?+(a.total/total*100).toFixed(1):0,left=total-a.total
 let minors=rows.filter(x=>x.k==6),ms=v=>minors.filter(x=>x.s==v).reduce((n,x)=>n+x.u,0),all=calc(true,true).total
 let goal=20
 try{let v=Number(gradStorage.getItem(key()+'minorTarget'));if(Number.isInteger(v)&&v>=20&&v<=100)goal=v}catch{}
@@ -1116,12 +1120,13 @@ resetSocialImport();backup=null;cancelImport();$('undo').hidden=true;demo=false;
 }
 
 window.GraduationBridge={
- canRefresh(){return !batchBusy&&!draft&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)},
- refresh(){const next=read('aeust-general',!read('hank113mine',null)&&(location.hash!=='#mine'||!!read('aeust-settings',null)||!!read('aeust-credits',null)));if(next!==custom||JSON.stringify(read('aeust-settings',{dept:'',year:115,goals:[0,0,0,0,0]}))!==JSON.stringify(config))return false;modeKey=null;load();return true}
+ canRefresh(){return !batchBusy&&!draft&&!window.HubUI?.editing()&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)},
+ refresh(){const next=read('aeust-general',!read('hank113mine',null)&&(location.hash!=='#mine'||!!read('aeust-settings',null)||!!read('aeust-credits',null)));if(next!==custom||JSON.stringify(read('aeust-settings',{dept:'',year:115,goals:[0,0,0,0,0]}))!==JSON.stringify(config))return false;modeKey=null;load();window.HubUI?.refresh();return true}
 };
 page(0)
 
 load()
+if(window.HubUI){try{HubUI.mount(gradStorage,()=>{const actual=demo?mine():rows;const a=window.GradAnalytics?GradAnalytics.summarize(actual):{all:{average:null,gpa:null,credits:0},terms:[]};return {rows:actual,req:[...req],custom,year:yr,minorGoal:Math.max(20,Math.min(100,Number(gradStorage.getItem(mineKey+"minorTarget"))||20)),average:a.all.average,gpa:a.all.gpa,credits:a.all.credits,termStats:a.terms}})}catch(e){$("studentHub").textContent="學生管理暫時無法載入，原有功能仍可使用。"}}
 </script></html>
 
 
