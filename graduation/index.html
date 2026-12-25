@@ -74,10 +74,38 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 </style>
 <section class=card id=road aria-label="畢業進度表"></section>
 <div class=grid><div class="card hero" id=hero></div><div class=card id=bars></div></div>
-<section class=card id=audit>
+<style>
+#socialImport{border:1px solid #d6e3f6;background:#f8fbff;border-radius:16px;padding:16px;margin:16px 0}
+#socialImport h3,#socialImport h4{margin:0 0 5px}#socialDrop{margin:12px 0;padding:12px;border:2px dashed #acbfdc;border-radius:12px;background:white}#socialDrop label{display:block;font-weight:700;color:#2158a8}#socialDrop input{width:100%;margin:6px 0}#socialDrop.dragging{border-color:#117e67;background:#dff7ee}#socialPreview{max-width:100%;max-height:300px;object-fit:contain;background:white;border-radius:8px;border:1px solid #dbe4ef}
+#socialImport [hidden]{display:none!important}#socialOcrProgress{width:100%;accent-color:#1b67c9}#socialMsg{margin:8px 0;font-weight:600}#socialReview{display:block;background:white;border:1px solid #dce4ef;border-radius:10px;padding:14px;margin:10px 0}.socialFields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.socialFields label{display:grid;gap:4px;align-content:start;justify-content:stretch;font-weight:600}.socialFields input,.socialFields select{width:100%;min-width:0}#socialReviewStatus{margin:10px 0}#socialRaw{white-space:pre-wrap;max-height:200px;overflow:auto;font-size:13px}
+.socialRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.socialRows>div{background:white;border:1px solid #dce4ef;border-radius:10px;padding:10px}.socialRows progress{width:100%;height:9px;accent-color:#0a8769}.socialRows strong{display:block;font-size:20px}.social-pass{color:#067455}.social-wait{color:#a15d10}#socialSaved button{margin:0 5px 8px 0}
+@media(max-width:580px){.socialFields{grid-template-columns:1fr}.socialRows{gap:6px}#socialImport{padding:12px}}
+</style><section class=card id=audit>
 <div class=row><h2>畢業門檻</h2><a href="https://en.aeust.edu.tw/p/412-1047-1206.php?Lang=zh-tw" target=_blank rel=noopener>電子系規定 ↗</a></div>
 <b id=estimate></b><div id=checks></div>
-<small>僅計入你標記為「已認列」的項目。請向學務處核對全部要求後再新增「社會實踐整體確認」。</small>
+<small>僅計入已認列紀錄或你確認的校務系統截圖結果。</small><div id=socialImport>
+<div class=row><div><h3>社會實踐截圖匯入</h3><small>上傳校務系統「社會實踐能力畢業門檻修習情形」截圖，自動分類後確認儲存。</small></div><span class=tag id=socialBadge>尚未匯入</span></div>
+<div id=socialSaved></div>
+<div id=socialDrop><label for=socialFile>選擇截圖（PNG、JPG、WebP）</label><input type=file id=socialFile accept="image/png,image/jpeg,image/webp"><small>也可拖曳圖片或在此頁按 Ctrl + V 貼上截圖。影像辨識在瀏覽器內進行，第一次會下載 OCR 模型。</small></div>
+<img id=socialPreview hidden alt="待辨識截圖">
+<div id=socialMsg role=status aria-live=polite></div><progress id=socialOcrProgress hidden value=0 max=1 aria-label="圖片辨識進度"></progress>
+<form id=socialReview hidden>
+<h4>確認辨識結果</h4>
+<small>請對照原圖。辨識不清楚的欄位會留空，任何欄位都可以修正。</small>
+<div class=socialFields>
+<label>新生定向類（至少 8 小時）<input aria-label="新生定向時數" id=socialOrientation type=number min=0 max=9999 step=0.01 required></label>
+<label>社會接軌類（至少 8 小時）<input aria-label="社會接軌時數" id=socialEngagement type=number min=0 max=9999 step=0.01 required></label>
+<label>志工服務（至少 12 小時）<input aria-label="志工服務時數" id=socialVolunteer type=number min=0 max=9999 step=0.01 required></label>
+<label>志工服務心得<select id=socialReflection aria-label="志工服務心得" required><option value="">請確認</option><option value=yes>已填寫</option><option value=no>未填寫</option></select></label>
+<label>服務學習已完成課程數<input aria-label="服務學習課程數" id=socialCourse type=number min=0 max=100 step=1 required></label>
+<label>校方通過情形<select id=socialOfficial aria-label="校方通過情形" required><option value="">請確認</option><option value=yes>通過</option><option value=no>未通過</option></select></label>
+</div><div id=socialReviewStatus role=status></div>
+<button class=btn type=submit>確認並更新畢業進度</button> <button type=button onclick="resetSocialImport()">取消匯入</button>
+<details><summary>檢視 OCR 辨識文字</summary><pre id=socialRaw></pre></details>
+</form>
+<button id=socialManual type=button onclick="editSocial()">手動輸入截圖資料</button>
+<small>重複匯入時以最新確認的校務資料覆蓋上一份，時數不重複加總。原有手動紀錄會保留。</small>
+</div>
 <details><summary>跨領域課程對照</summary><small>僅採計已通過且經認列的課程。跨系選修與微學分合計至少 4 學分，不重複增加主修總學分。輔系課程預設不採計。</small><div id=crossList></div></details>
 <details open><summary>認列紀錄與證明</summary><div id=logs></div>
 <form id=proofForm>
@@ -261,7 +289,7 @@ const paths=['政府機關乙級技術士或專業證照','民間團體乙級技
 const states=['準備中','待認列','已認列','未認列']
 let audit,modeKey
 function validAudit(o){
-return o&&Array.isArray(o.logs)&&o.logs.every(l=>l&&types[l.k]&&Number.isInteger(l.k)&&Number.isInteger(l.s)&&states[l.s]&&typeof l.name==='string'&&typeof l.date==='string'&&Number.isFinite(l.h)&&l.h>=0&&(!l.file||typeof l.file==='string'&&/^data:(image\/(png|jpeg)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(l.file)))&&Array.isArray(o.courses)&&o.courses.every(c=>Array.isArray(c)&&typeof c[0]==='string'&&[0,1,2,3].includes(c[1]))
+return o&&(!o.social||validSocial(o.social))&&Array.isArray(o.logs)&&o.logs.every(l=>l&&types[l.k]&&Number.isInteger(l.k)&&Number.isInteger(l.s)&&states[l.s]&&typeof l.name==='string'&&typeof l.date==='string'&&Number.isFinite(l.h)&&l.h>=0&&(!l.file||typeof l.file==='string'&&/^data:(image\/(png|jpeg)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(l.file)))&&Array.isArray(o.courses)&&o.courses.every(c=>Array.isArray(c)&&typeof c[0]==='string'&&[0,1,2,3].includes(c[1]))
 }
 function readAudit(){
 modeKey=key()+'Audit'
@@ -280,18 +308,18 @@ let candidates=rs.filter(x=>[4,6].includes(x.k)&&x.s!==0).map(x=>{
 let id=JSON.stringify([x.code||x.n,x.t]),v=choices.get(id)??(/^(1HA|1TC|DN)/.test(x.code||'')?1:0)
 if(x.s==2){if(v===2)full+=x.u;if(v===3)micro+=x.u}
 return {x,id,v}})
-let cross=full+Math.min(micro,2),lecture=hours(2),vol=hours(4)
-return {candidates,cross,micro,lecture,vol,ok,done:[ok(0),lecture>=24,(ok(3)||vol>=12),cross>=4,ok(5)]}
+let cross=full+Math.min(micro,2),social=a.social?socialDetails(a.social):null,lecture=social?social.total:hours(2),vol=social?a.social.volunteer:hours(4),service=social?a.social.course>=1:ok(3)
+return {candidates,cross,micro,lecture,vol,ok,service,social,done:[ok(0),social?social.lecture:lecture>=24,social?social.practice:(service||vol>=12),cross>=4,social?social.official:ok(5)]}
 }
 function paintAudit(){
-if(modeKey!==key()+'Audit'){ $('proofType').innerHTML=proofOptions(); $('proofForm').reset();$('editId').value='';$('clearProof').hidden=true;syncType();try{audit=readAudit()}catch{modeKey=null;$('road').textContent=$('checks').textContent='無法讀取門檻資料，請檢查瀏覽器儲存設定。';return}}
-let {candidates,cross,micro,lecture,vol,ok,done}=auditStats(audit,rows),a=calc(false)
+if(modeKey!==key()+'Audit'){ resetSocialImport(); $('proofType').innerHTML=proofOptions(); $('proofForm').reset();$('editId').value='';$('clearProof').hidden=true;syncType();try{audit=readAudit()}catch{modeKey=null;$('road').textContent=$('checks').textContent='無法讀取門檻資料，請檢查瀏覽器儲存設定。';return}}
+let {candidates,cross,micro,lecture,vol,ok,service,social,done}=auditStats(audit,rows),a=calc(false)
 let ready=a.total===128&&a.b>=2&&!a.z&&done.every(Boolean)
 let pending=k=>audit.logs.some(x=>x.k===k&&x.s===1)
-roadmap(a,{done,lecture,vol,candidates,cross},pending)
-let tiles=[['專業技術',+done[0],1,'項',pending(0)?'有資料待認列':'入學後取得，九選一'],['軟能力講座',lecture,24,'小時','累計認列時數'],['自我實踐',ok(3)?1:vol,ok(3)?1:12,ok(3)?'學期':'小時',ok(3)?'服務學習課程':'志工服務或服務學習一學期'],['跨領域',cross,4,'學分',`微學分採計 ${Math.min(2,micro)}，上限 2`]]
-$('estimate').textContent=ready?'試算已達標，請以校方審核為準':`主修 ${a.total} / 128 學分 · ${done.filter(Boolean).length} / ${done.length} 項檢核完成${ok(5)?'':' · 社會實踐待確認'}`
-$('checks').innerHTML=tiles.map(([name,v,max,u,tip],i)=>`<div><b>${name}</b><strong>${v} / ${max} <small>${u}</small></strong><progress value="${Math.min(v,max)}" max="${max}"></progress><small>${done[i]?'已達標':'尚缺 '+ +(max-v).toFixed(2)+' '+u} · ${tip}</small></div>`).join('')
+roadmap(a,{done,lecture,vol,candidates,cross,social},pending);showSocial()
+let tiles=[['專業技術',+done[0],1,'項',pending(0)?'有資料待認列':'入學後取得，九選一'],['軟能力講座',lecture,24,'小時','累計認列時數'],['自我實踐',service?1:vol,service?1:12,service?'學期':'小時',service?'服務學習課程':'志工服務或服務學習一學期'],['跨領域',cross,4,'學分',`微學分採計 ${Math.min(2,micro)}，上限 2`]]
+$('estimate').textContent=ready?'試算已達標，請以校方審核為準':`主修 ${a.total} / 128 學分 · ${done.filter(Boolean).length} / ${done.length} 項檢核完成${done[4]?'':' · 社會實踐待確認'}`
+$('checks').innerHTML=tiles.map(([name,v,max,u,tip],i)=>`<div><b>${name}</b><strong>${v} / ${max} <small>${u}</small></strong><progress value="${Math.min(v,max)}" max="${max}"></progress><small>${done[i]?'已達標':v>=max?'細項待完成':'尚缺 '+ +(max-v).toFixed(2)+' '+u} · ${tip}</small></div>`).join('')
 $('crossList').innerHTML=candidates.map(({x,v},i)=>`<div class=row><div>${esc(x.n)}<small>${terms[x.t]} · ${x.u} 學分 · ${statusList[x.s]} · ${cats[x.k]}</small></div><select aria-label="第 ${i+1} 門認列方式" data-i="${i}">${opts(['不採計','待認列','跨系已認列','微學分已認列'],v)}</select></div>`).join('')||'匯入成績單後，這裡會列出專業選修和輔系課程。'
 $('crossList').onchange=e=>{let m=new Map(audit.courses);m.set(candidates[e.target.dataset.i].id,+e.target.value);if(!persist({...audit,courses:[...m]}))paintAudit()}
 $('logs').innerHTML=audit.logs.map((v,i)=>`<div class=row><div><small>${types[v.k]} · ${esc(v.date||'日期未填')} ${v.h?v.h+' 小時':''}</small>${esc(v.name)}</div><div><span class=tag>${states[v.s]}</span> ${v.file?`<button data-file="${i}">下載證明</button>`:''} <button data-edit="${i}">編輯</button></div></div>`).join('')||'<small>尚無紀錄</small>'
@@ -326,7 +354,7 @@ if(persist({...audit,logs})){editLog(-1);$('logs').scrollIntoView({block:'neares
 function roadmap(a,stats,pending){
 const {done,lecture,vol,candidates,cross}=stats
 const next=calc(true).total, missing=128-a.total, school=[missing&&`缺 ${missing} 學分`,a.b<2&&`博雅缺 ${2-a.b} 類`,a.z&&`零學分課缺 ${a.z} 門`].filter(Boolean)
-const social=[!done[1]&&`講座缺 ${+(24-lecture).toFixed(2)} 小時`,!done[2]&&`志工缺 ${+(12-vol).toFixed(2)} 小時或修服務學習`,!done[4]&&'待學務處確認'].filter(Boolean)
+const social=stats.social?stats.social.issues:[!done[1]&&`講座缺 ${+(24-lecture).toFixed(2)} 小時`,!done[2]&&`志工缺 ${+(12-vol).toFixed(2)} 小時或修服務學習`,!done[4]&&'待學務處確認'].filter(Boolean)
 const checks=[
 ['主修課程',!school.length,false,school.join('、')],
 ['專業技術',done[0],pending(0),pending(0)?'核對競賽或證照等認列結果':'完成九項資格中的一項'],
@@ -340,13 +368,13 @@ $('road').innerHTML=`<div class=row><div><small>${demo?'示範資料':'我的紀
 <div class=roadline><b>畢業條件　${n} / ${checks.length} 類達標</b><button onclick="$('roadTable').open=!$('roadTable').open">查看／收合明細</button></div>
 <div class=steps>${checks.map(([label,pass,wait],i)=>`<div class="${pass?'passed':wait?'wait':''}"><i></i><b>${label}</b><small>${pass?'✓ 達標':wait?'待認列':i===0?'未完成':'待確認'}</small></div>`).join('')}</div>
 <details id=roadTable ${$('roadTable')?.open?'open':''}><summary>還需要完成哪些項目？</summary>${checks.map(([label,pass,,note],i)=>`<div class=roaditem><b>${label}</b><span>${pass?'已達標':note}</span><button onclick="jumpTo(${i})">${i?'核對':'修課清單'} →</button></div>`).join('')}</details>
-<small>四類都達標才顯示試算通過。輔系另計，認列狀態依你的紀錄，最終以校方審核為準。</small>`
+<button onclick="jumpTo(2);$('socialFile').click()">匯入社會實踐截圖</button><small>四類都達標才顯示試算通過。輔系另計，認列狀態依你的紀錄，最終以校方審核為準。</small>`
 }
 function jumpTo(i){
 page(i?4:2)
 if(i===3)$('crossList').parentElement.open=true
-if(i>0&&i<3)$('logs').parentElement.open=true
-$(i===3?'crossList':i?'audit':'courses').scrollIntoView({block:'start'})
+if(i===1)$('logs').parentElement.open=true
+$(i===3?'crossList':i===2?'socialImport':i?'audit':'courses').scrollIntoView({block:'start'})
 }
 
 function overview(){
@@ -358,6 +386,158 @@ $('road').innerHTML=`<div class=row><h2>我能畢業了嗎？</h2><b class=verdi
 <div class=track role=progressbar aria-label="主修學分" aria-valuenow="${a.total}" aria-valuemin="0" aria-valuemax="${total||1}"><i style="width:${pct}%"></i><i style="width:${100*(future-a.total)/(total||1)}%"></i></div>
 <small>${total?'在修全過後還差 '+(total-future)+' 學分 · 零學分待修 '+a.z+' 門。':''}通用版只試算自訂課程。電子系四類門檻請切換範本，兩版資料分開保留。</small><button onclick="toggleProfile()">切換至 113 電子系範本</button>`
 }
+
+const socialIds={orientation:'socialOrientation',engagement:'socialEngagement',volunteer:'socialVolunteer',reflection:'socialReflection',course:'socialCourse',official:'socialOfficial'}
+const socialNum=['orientation','engagement','volunteer','course']
+const socialStatusFields=['reflection','official']
+function validSocial(s){
+return s&&socialNum.every(k=>typeof s[k]==='number'&&Number.isFinite(s[k])&&s[k]>=0&&s[k]<=(k==='course'?100:9999)&&(k!=='course'||Number.isInteger(s[k])))&&socialStatusFields.every(k=>['yes','no'].includes(s[k]))&&(s.date==null||typeof s.date==='string')
+}
+function socialDetails(s){
+let total=Math.round((s.orientation+s.engagement)*100)/100,lecture=total>=24&&s.orientation>=8&&s.engagement>=8,volunteer=s.volunteer>=12&&s.reflection==='yes',practice=volunteer||s.course>=1,official=s.official==='yes'
+let issues=[s.orientation<8&&`新生定向缺 ${+(8-s.orientation).toFixed(2)} 小時`,s.engagement<8&&`社會接軌缺 ${+(8-s.engagement).toFixed(2)} 小時`,total<24&&`講座合計缺 ${+(24-total).toFixed(2)} 小時`,!practice&&'志工時數或心得未完成，且未通過服務學習課程',!official&&'校方尚未通過'].filter(Boolean)
+return {total,lecture,practice,official,pass:lecture&&practice&&official,issues}
+}
+function parseSocialText(raw){
+const s=raw.normalize('NFKC').replace(/[／⁄∕]/g,'/').replace(/[ \t]/g,'')
+let ratios=[...s.matchAll(/(\d+(?:\.\d+)?)\s*\/\s*(8|12|1)(?!\d)/g)].map(m=>({n:+m[1],d:+m[2],i:m.index})),eights=ratios.filter(m=>m.d===8),twelve=ratios.filter(m=>m.d===12),one=ratios.filter(m=>m.d===1)
+let result={}
+if(eights.length===2){result.orientation=eights[0].n;result.engagement=eights[1].n}
+if(twelve.length===1)result.volunteer=twelve[0].n
+if(one.length===1&&Number.isInteger(one[0].n))result.course=one[0].n
+if(/未填[寫冩写]|尚未填/.test(s))result.reflection='no'
+else if(/已填[寫冩写]/.test(s))result.reflection='yes'
+// Whole-table text contains headings and instructions with "通過". Never infer it from those.
+if(/(?:^|\n)(?:未通過|不通過|未通过)(?:\n|$)/.test(s))result.official='no'
+else if(/(?:^|\n)(?:通過|通过)(?:\n|$)/.test(s))result.official='yes'
+return result
+}
+function ratioCell(raw,den){
+const s=raw.normalize('NFKC').replace(/\s/g,'').replace(/[／⁄∕]/g,'/')
+const m=s.match(new RegExp('^(\\d{1,4}(?:\\.\\d{1,2})?)\\/'+den+'(?:$|[\\/.,])'))
+if(m){let n=+m[1];if(n>=0&&n<=9999)return n}
+}
+function cellStatus(raw,kind){
+const s=raw.normalize('NFKC').replace(/\s/g,'')
+if(kind==='reflection'){if(/未填|尚未填/.test(s))return 'no';if(/已填[寫冩写]/.test(s))return 'yes'}
+else {if(/未通[過过]|不通[過过]/.test(s))return 'no';if(/通[過过]/.test(s))return 'yes'}
+}
+function tableGeometry(canvas){
+const w=canvas.width,h=canvas.height,px=canvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data
+const ink=(x,y)=>{let i=(y*w+x)*4;return px[i]<110&&px[i+1]<110&&px[i+2]<110&&px[i+3]>100}
+const lines=[]
+for(let x=0;x<w;x++){let start=0,last=-100,best=0,top=0,bot=0
+for(let y=0;y<h;y++){if(ink(x,y)){if(y-last>3)start=y;last=y;if(y-start+1>best){best=y-start+1;top=start;bot=y}}}
+if(best>h*.25)lines.push({x,top,bot,best})}
+const longest=Math.max(0,...lines.map(l=>l.best))
+let groups=[]
+for(let l of lines.filter(l=>l.best>=longest*.88)){let g=groups.at(-1);if(g&&l.x-g.at(-1).x<=3)g.push(l);else groups.push([l])}
+let v=groups.map(g=>g.reduce((a,b)=>a.best>=b.best?a:b))
+if(v.length!==6||v.some(l=>Math.abs(l.top-v[0].top)>h*.035||Math.abs(l.bot-v[0].bot)>h*.035))return null
+let left=v[3].x,right=v[4].x,edge=v[5].x,top=v[3].top,bottom=v[3].bot
+if(right-left<35||edge-right<30)return null
+let hz=[]
+for(let y=top;y<=bottom;y++){
+let n=0;for(let x=left+3;x<right-3;x++)if(ink(x,y))n++
+if(n>(right-left-6)*.75){if(hz.length&&y-hz.at(-1).at(-1)<=3)hz.at(-1).push(y);else hz.push([y])}}
+let ys=hz.map(g=>g[Math.floor(g.length/2)])
+if(ys.length!==7||ys.some((y,i)=>i&&y-ys[i-1]<12))return null
+return {cells:Array.from({length:5},(_,i)=>[left+4,ys[i+1]+4,right-4,ys[i+2]-4]),status:[right+4,ys[1]+4,edge-4,bottom-4]}
+}
+function cropSocial(canvas,[x,y,r,b]){
+// Trim empty whitespace around the cell text, especially the vertically merged status cell.
+const src=canvas.getContext('2d').getImageData(x,y,r-x,b-y),w=src.width,ht=src.height,p=src.data
+let l=w,t=ht,rr=-1,bb=-1
+for(let j=0;j<ht;j++)for(let i=0;i<w;i++){let n=(j*w+i)*4;if(p[n]<150&&p[n+1]<150&&p[n+2]<150&&p[n+3]>100){l=Math.min(l,i);t=Math.min(t,j);rr=Math.max(rr,i);bb=Math.max(bb,j)}}
+if(rr>=l&&bb>=t){let nx=x+Math.max(0,l-2),ny=y+Math.max(0,t-2);r=x+Math.min(w,rr+3);b=y+Math.min(ht,bb+3);x=nx;y=ny}
+const c=document.createElement('canvas'),scale=Math.min(4,Math.max(1,240/(b-y)))
+c.width=Math.ceil((r-x)*scale+24);c.height=Math.ceil((b-y)*scale+24)
+const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(canvas,x,y,r-x,b-y,12,12,(r-x)*scale,(b-y)*scale);return c
+}
+let socialJob=0,socialImageURL='',ocrScript
+function resetSocialImport(){
+socialJob++;$('socialFile').value='';$('socialPreview').hidden=true;$('socialReview').hidden=true;$('socialOcrProgress').hidden=true;$('socialMsg').textContent='';$('socialRaw').textContent=''
+if(socialImageURL){URL.revokeObjectURL(socialImageURL);socialImageURL=''}
+}
+function setSocialForm(s={}){
+Object.entries(socialIds).forEach(([k,id])=>{$(id).value=s[k]??''})
+$('socialReview').hidden=false;updateSocialReview()
+}
+function getSocialForm(){
+let s={}
+for(let [k,id] of Object.entries(socialIds)){let v=$(id).value;if(v==='')return null;s[k]=socialNum.includes(k)?Number(v):v}
+return validSocial(s)?s:null
+}
+function updateSocialReview(){
+let s=getSocialForm(),el=$('socialReviewStatus')
+if(!s){el.textContent='請確認所有欄位後再匯入。';return}
+let d=socialDetails(s)
+el.textContent=`講座 ${d.total} / 24 小時 · 自我實踐 ${d.practice?'達標':'未達標'} · ${d.pass?'預計更新為社會實踐達標':d.issues.join('、')}`
+el.className=d.pass?'social-pass':'social-wait'
+}
+function editSocial(){
+if(demo)switchMode()
+resetSocialImport();setSocialForm(audit?.social);$('socialReview').scrollIntoView({block:'nearest'})
+}
+function showSocial(){
+let s=audit.social,el=$('socialSaved')
+$('socialBadge').className='tag'
+if(!s){$('socialBadge').textContent='尚未匯入';el.innerHTML='';return}
+let d=socialDetails(s)
+$('socialBadge').textContent=d.pass?'已通過':s.official==='yes'?'需確認明細':'未通過'
+$('socialBadge').className='tag '+(d.pass?'social-pass':'social-wait')
+let cells=[['新生定向',s.orientation,8,'小時'],['社會接軌',s.engagement,8,'小時'],['核心講座合計',d.total,24,'小時'],['志工服務',s.volunteer,12,'小時']]
+el.innerHTML='<div class=socialRows>'+cells.map(([n,v,max,u])=>`<div><small>${n}</small><strong>${v} / ${max} ${u}</strong><progress value="${Math.min(v,max)}" max="${max}" aria-label="${n}"></progress></div>`).join('')+'</div>'+`<p>志工心得：${s.reflection==='yes'?'已填寫':'未填寫'}　·　服務學習：${s.course} / 1 門<br>校方通過情形：${s.official==='yes'?'通過':'未通過'}　·　${d.pass?'全部條件達標':d.issues.join('、')}</p><small>${s.date?'最近更新 '+esc(s.date):''}　·　採用最近確認的校務截圖資料</small>`
+}
+function loadOcr(){
+if(window.Tesseract)return Promise.resolve(window.Tesseract)
+if(ocrScript)return ocrScript
+ocrScript=new Promise((resolve,reject)=>{
+let script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';script.async=true
+let timeout=setTimeout(()=>{script.remove();reject(Error('OCR 下載逾時'))},45000)
+script.onload=()=>{clearTimeout(timeout);window.Tesseract?resolve(window.Tesseract):reject(Error('OCR 未載入'))}
+script.onerror=()=>{clearTimeout(timeout);script.remove();reject(Error('OCR 下載失敗'))};document.head.append(script)
+}).catch(e=>{ocrScript=null;throw e});return ocrScript
+}
+async function recognizeSocial(file){
+if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>15000000){$('socialMsg').textContent='請選擇 15 MB 以下的 PNG、JPG 或 WebP 截圖。';return}
+if(demo)switchMode()
+resetSocialImport();let job=++socialJob,startKey=key(),still=()=>job===socialJob&&key()===startKey
+socialImageURL=URL.createObjectURL(file);const img=$('socialPreview');img.src=socialImageURL;img.hidden=false;$('socialMsg').textContent='正在載入文字辨識模型…';$('socialOcrProgress').hidden=false;$('socialOcrProgress').value=0
+let worker,draft={},raw=[]
+function status(msg,p){if(still()){$('socialMsg').textContent=msg;if(Number.isFinite(p))$('socialOcrProgress').value=Math.max(0,Math.min(1,p))}}
+try{
+await img.decode();if(!still())return
+let canvas=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
+let T=await loadOcr();if(!still())return
+worker=await T.createWorker(['chi_tra','eng'],1,{logger:m=>{if(m.status==='recognizing text')status('文字辨識中…',m.progress*.8);else if(m.status)status('準備辨識模型…',m.progress*.2)}})
+if(!still())return
+let geom=tableGeometry(canvas)
+if(geom){
+status('已找到社會實踐表格，正辨識各欄位…',.25)
+await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789/.'})
+let nums=[['orientation',8,0],['engagement',8,1],['volunteer',12,2],['course',1,4]]
+for(let [k,den,i] of nums){if(!still())return;let {data}=await worker.recognize(cropSocial(canvas,geom.cells[i]));raw.push(k+': '+data.text);let v=ratioCell(data.text,den);if(v===undefined){let box=[...geom.cells[i]];box[2]=box[0]+Math.floor((box[2]-box[0])*(k==='course'?.42:.78));let result=await worker.recognize(cropSocial(canvas,box));raw.push(k+' (再辨識): '+result.data.text);v=ratioCell(result.data.text,den)}if(v!==undefined)draft[k]=v}
+await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''})
+for(let [k,box] of [['reflection',geom.cells[3]],['official',geom.status]]){if(!still())return;let {data}=await worker.recognize(cropSocial(canvas,box));raw.push(k+': '+data.text);let v=cellStatus(data.text,k);if(v)draft[k]=v}
+}
+if(Object.keys(draft).length<6&&still()){
+await worker.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''})
+let {data}=await worker.recognize(canvas);raw.push(data.text);if(geom||/社\s*會\s*實\s*踐|志\s*工\s*服\s*務|新\s*生\s*定\s*向/.test(data.text))draft={...parseSocialText(data.text),...draft}
+}
+if(!still())return
+setSocialForm(draft);$('socialRaw').textContent=raw.join('\n');status(Object.keys(draft).length===6?'已辨識六項資料，請核對後儲存。':'部分欄位未能確定，請核對原圖補齊。',1)
+}catch(e){if(still()){setSocialForm(draft);$('socialRaw').textContent=raw.join('\n');status('圖片辨識未完成，可能是模型下載或圖片格式問題。可對照截圖手動確認資料。',0)}}finally{if(worker)try{await worker.terminate()}catch{}if(still())$('socialOcrProgress').hidden=true}
+}
+$('socialFile').onchange=e=>recognizeSocial(e.target.files[0])
+$('socialDrop').ondragover=e=>{e.preventDefault();$('socialDrop').classList.add('dragging')}
+$('socialDrop').ondragleave=()=>$('socialDrop').classList.remove('dragging')
+$('socialDrop').ondrop=e=>{e.preventDefault();$('socialDrop').classList.remove('dragging');recognizeSocial(e.dataTransfer.files[0])}
+document.addEventListener('paste',e=>{if(custom)return;let f=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'))?.getAsFile();if(f){e.preventDefault();page(4);recognizeSocial(f)}})
+$('socialReview').oninput=updateSocialReview
+$('socialReview').onsubmit=e=>{e.preventDefault();let s=getSocialForm();if(!s)return;let d=socialDetails(s);if(s.official==='yes'&&!d.pass&&!confirm('校方顯示通過，但辨識的時數或心得與條件不一致。確定保留這份資料供後續核對？'))return
+s.date=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});if(persist({...audit,social:s})){resetSocialImport();$('socialMsg').textContent='已更新社會實踐與畢業進度。'}}
+
 page(0)
 
 load()
