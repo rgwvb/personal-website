@@ -1,0 +1,11 @@
+{
+  "name": "hank-personal-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static personal website and AEUST graduation manager",
+  "scripts": {
+    "dev": "node scripts/dev-server.cjs",
+    "test": "cd graduation && node analytics.test.cjs && node cloud.test.cjs && node hub.test.cjs && node pwa.test.cjs"
+  },
+  "engines": { "node": ">=20" }
+}
