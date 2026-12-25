@@ -34,3 +34,18 @@ const assert=require('node:assert/strict'),H=require('./hub-core'),C=require('./
  assert.throws(()=>H.mergeSchedule([],[{...r.records[0].record,end:'01:00'}],()=> 'id'));
  console.log('PASS: schedule TSV, CSV, explicit period opt-in, grid, OCR geometry, invalid rows, matching, duplicates and non-destructive merge');
 }
+
+{
+ // Synthetic portal rows, not a student's actual timetable.
+ const a=H.parseSchedule('學期\t課號\t課程名稱\t授課教師\t上課時間[教室]\n1161\tTEST001\t測試課程\t測試教師\t405,406 [X101 教室]\n1161\tTEST002\t測試晚課\t測試教師\t309,310 [X102 教室]\n1162\tTEST003\t其他學期\t測試教師\t102 [X103 教室]',{term:'116-1',allowPeriod:true,courses:[{id:'TEST001',n:'已匯入名稱'}]});
+ assert.equal(a.records.length,2);assert.equal(a.records[0].record.name,'已匯入名稱');assert.equal(a.records[0].record.day,4);assert.equal(a.records[0].record.start,'13:10');assert.equal(a.records[0].record.end,'15:00');assert.equal(a.records[1].record.end,'18:20');assert.equal(a.warnings.length,1);
+ assert.deepEqual(H.scheduleSourceTerms('學期\t課程名稱\n1161\t測試\n1161\t測試'),['116-1']);
+ assert.equal(H.decodeScheduleCodes('404,405 [X101 教室]').length,2); // lunch gap not merged
+ assert.equal(H.decodeScheduleCodes('309,311 [X102 教室]'),null);assert.equal(H.decodeScheduleCodes('205,foo [X101 教室]'),null);
+ assert.equal(H.decodeScheduleCodes('101,102[A01教室],305[A02教室]').length,2);
+ const w=640,h=300,p=new Uint8ClampedArray(w*h*4).fill(215),xs=[20,64,108,168,365,410,466,620],ys=[100,132,164,196,228,260];
+ function fill(x0,x1,y0,y1,c){for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)p.set(c,(y*w+x)*4)}
+ fill(xs[0],xs.at(-1),ys[0],ys[1],[125,78,145,255]);for(const y of ys)fill(xs[0],xs.at(-1)+1,y,y+1,[255,255,255,255]);for(const x of xs)fill(x,x+1,ys[0],ys.at(-1)+1,[255,255,255,255]);
+ assert.deepEqual(H.scheduleListGeometry(p,w,h),{xs,ys:ys.slice(1)});
+ console.log('PASS: seven-column course list, semester detection, code-to-period, classroom, multi-day, lunch break, tenth period, invalid code protection, synthetic geometry');
+}

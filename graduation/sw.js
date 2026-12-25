@@ -1,5 +1,5 @@
 // Cache only public, versioned graduation application files. Never intercept API calls.
-const CACHE='aeust-graduation-pwa-v4',PREFIX='aeust-graduation-pwa-',ROOT=new URL('./',self.location.href);
+const CACHE='aeust-graduation-pwa-v5',PREFIX='aeust-graduation-pwa-',ROOT=new URL('./',self.location.href);
 const PUBLIC=['','index.html','app.html','privacy.html','manifest.webmanifest','analytics.js','hub-core.js','hub-ui.js','hub.css','cloud-core.js','cloud-ui.js','firebase-cloud.js','pwa.js','icons/icon-192.png','icons/icon-512.png','icons/apple-touch.png'];
 const urls=new Set(PUBLIC.map(x=>new URL(x,ROOT).href));
 const SDK_PREFIX='https://www.gstatic.com/firebasejs/13.5.1/';

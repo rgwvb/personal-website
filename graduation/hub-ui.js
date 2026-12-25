@@ -35,8 +35,9 @@ function schedule(){
 }
 let importRun=0,importBusy=false,importPreview=null,preferredTerm=null;
 function resetImport(){importRun++;importBusy=false;importPreview=null;const d=$('hubScheduleImport');if(d){$('hubImportText').value='';$('hubImportFile').value='';$('hubImportPreview').replaceChildren();$('hubImportMsg').textContent='';$('hubImportSave').disabled=true;$('hubImportAnalyze').disabled=false;$('hubImportOcr').disabled=false}}
-function openScheduleImport(){resetImport();const chosen=$('hubTermFilter')?.value||'';const now=new Date(),m=now.getMonth()+1,y=now.getFullYear()-1911-(m===1?1:0);$('hubImportTerm').value=chosen||y+'-'+(m>=8||m===1?1:2);$('hubImportPeriod').checked=false;$('hubScheduleImport').showModal()}
+function openScheduleImport(){resetImport();const chosen=$('hubTermFilter')?.value||'';const now=new Date(),m=now.getMonth()+1,y=now.getFullYear()-1911-(m===1?1:0);$('hubImportTerm').value=chosen||y+'-'+(m>=8||m===1?1:2);$('hubImportPeriod').checked=true;$('hubScheduleImport').showModal()}
 function previewSchedule(){try{
+ const sourceTerms=C.scheduleSourceTerms($('hubImportText').value);if(sourceTerms.length===1&&$('hubImportTerm').value.trim().replace('-','')!==sourceTerms[0].replace('-',''))$('hubImportTerm').value=sourceTerms[0];
  const termLabel=$('hubImportTerm').value.trim(),ctx=context(),m=termLabel.match(/^(\d{3})-?([12])$/),i=m?(Number(m[1])-ctx.year)*2+Number(m[2])-1:-1;
  const courses=ctx.rows.filter(r=>r.t===i&&[1,2,3,4].includes(r.s));
  const parsed=C.parseSchedule($('hubImportText').value,{term:termLabel,allowPeriod:$('hubImportPeriod').checked,courses});importPreview=parsed;
@@ -53,12 +54,60 @@ function applyScheduleImport(){if(!importPreview||importBusy)return;try{
  const result=C.mergeSchedule(state.schedule,candidates,id);if(result.added){preferredTerm=termLabel;save({...state,schedule:result.schedule})}
  $('hubScheduleImport').close();toast('匯入 '+result.added+' 個時段；略過 '+result.duplicates+' 筆重複。原有課表未刪除。');
  }catch(e){$('hubImportMsg').textContent=e.message||'匯入失敗'}}
+function scheduleListColumn(canvas,g,col){
+ const n=g.ys.length-1,rowH=96,width=col===3?1200:col===6?1100:col===5?340:col===2?300:190,c=document.createElement('canvas');c.width=width;c.height=n*rowH;
+ const ctx=c.getContext('2d'),src=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);
+ for(let i=0;i<n;i++){
+  const pad=Math.max(1,Math.round(canvas.width/800)),x=g.xs[col]+pad,y=g.ys[i]+pad,r=g.xs[col+1]-pad,b=g.ys[i+1]-pad;
+  if(r<=x||b<=y)continue;
+  const px=src.getImageData(x,y,r-x,b-y),w=px.width,h=px.height;let l=w,t=h,rr=-1,bb=-1;
+  for(let j=0;j<h;j++)for(let k=0;k<w;k++){const a=(j*w+k)*4,gray=Math.min(px.data[a],px.data[a+1],px.data[a+2]);if(gray<145){l=Math.min(l,k);t=Math.min(t,j);rr=Math.max(rr,k);bb=Math.max(bb,j)}const v=Math.max(0,Math.min(255,Math.round((gray-20)*255/165)));px.data[a]=px.data[a+1]=px.data[a+2]=v;px.data[a+3]=255}
+  if(rr<l||bb<t)continue;const tile=document.createElement('canvas');tile.width=w;tile.height=h;tile.getContext('2d').putImageData(px,0,0);
+  const tw=rr-l+1,th=bb-t+1,scale=Math.min(5,(width-24)/tw,62/th),dw=tw*scale,dh=th*scale;
+  ctx.drawImage(tile,l,t,tw,th,(width-dw)/2,i*rowH+(rowH-dh)/2,dw,dh);
+ }
+ return {canvas:c,rowH};
+}
+function scheduleOCRRows(data,count,rowH){
+ const out=Array.from({length:count},()=>[]);for(const b of data.blocks||[])for(const p of b.paragraphs||[])for(const l of p.lines||[])for(const w of l.words||[]){if(!w.bbox)continue;const i=Math.floor((w.bbox.y0+w.bbox.y1)/2/rowH);if(i>=0&&i<count)out[i].push(w)}
+ if(!out.some(a=>a.length)){const lines=String(data.text||'').trim().split(/\r?\n/).filter(x=>x.trim());return lines.length===count?lines:out.map(()=> '')}
+ return out.map(a=>a.sort((a,b)=>a.bbox.x0-b.bbox.x0).map(w=>w.text).join(' '));
+}
+async function scheduleListOCR(canvas,g,worker,still){
+ const n=g.ys.length-1,rows=Array.from({length:n},()=>Array(5).fill(''));
+ // Only the actual course table: exclude portrait, student name, ID, and personal header.
+ for(const [col,k,label,whitelist] of [[0,0,'學期','0123456789'],[2,1,'課號','0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'],[3,2,'課程名稱',''],[5,3,'授課教師',''],[6,4,'時間代碼與教室','']]){
+  if(!still())return '';$('hubImportMsg').textContent='已辨識修課清單格線，正在讀取'+label+'…';
+  const parts=scheduleListColumn(canvas,g,col);await worker.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:whitelist,preserve_interword_spaces:'1'});
+  const {data}=await worker.recognize(parts.canvas,{}, {blocks:true});if(!still())return '';
+  const lines=scheduleOCRRows(data,n,parts.rowH);
+  for(let i=0;i<n;i++){let v=String(lines[i]||'').normalize('NFKC').trim();if(k===0||k===1||k===4||k===3)v=v.replace(/\s+/g,'');else v=v.replace(/(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g,'');rows[i][k]=v.replace(/[\r\n\t]/g,' ')}
+ }
+ // Retry essential cells when an aligned column result is missing or malformed.
+ for(let i=0;i<n;i++)for(const [col,k,whitelist,valid] of [[0,0,'0123456789',v=>/^\d{3}[12]$/.test(v)],[2,1,'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ',v=>/^[A-Z0-9]{4,16}$/.test(v)],[3,2,'',v=>v.length>1]]){
+  if(!still())return '';if(valid(rows[i][k]))continue;const part=scheduleListColumn(canvas,{xs:g.xs,ys:g.ys.slice(i,i+2)},col);
+  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:whitelist});const {data}=await worker.recognize(part.canvas);if(!still())return '';
+  let v=String(data.text||'').normalize('NFKC').trim().replace(/[\r\n\t]/g,' ');if(k!==2)v=v.replace(/\s+/g,'');if(valid(v))rows[i][k]=v;
+ }
+ for(let i=0;i<n;i++){if(!still())return '';if(C.decodeScheduleCodes(rows[i][4]))continue;
+  const part=scheduleListColumn(canvas,{xs:g.xs,ys:g.ys.slice(i,i+2)},6);await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});const {data}=await worker.recognize(part.canvas);if(!still())return '';
+  const v=String(data.text||'').normalize('NFKC').replace(/\s+/g,'');if(C.decodeScheduleCodes(v)||!rows[i][4])rows[i][4]=v;
+ }
+ return ['學期\t課號\t課程名稱\t授課教師\t上課時間[教室]',...rows.map(r=>r.join('\t'))].join('\n');
+}
+async function scheduleImageCanvas(file){
+ const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const canvas=document.createElement('canvas'),scale=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight));canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);return canvas}finally{URL.revokeObjectURL(url)}
+}
+
 async function readScheduleImage(){if(importBusy)return;const file=$('hubImportFile').files[0];if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12*1024*1024){$('hubImportMsg').textContent='請選擇 12 MB 以內的 PNG、JPG 或 WebP 圖片';return}
  const run=++importRun,still=()=>run===importRun&&$('hubScheduleImport').open;importBusy=true;invalidatePreview();$('hubImportAnalyze').disabled=true;$('hubImportOcr').disabled=true;let worker;
  try{$('hubImportMsg').textContent='正在下載 OCR 模型（圖片不會上傳）…';const T=await root.loadOcr();if(!still())return;
  worker=await T.createWorker(['chi_tra','eng'],1,{logger:m=>{if(still()&&m.status==='recognizing text')$('hubImportMsg').textContent='正在辨識課表 '+Math.round(m.progress*100)+'%'}});
- if(!still())return;await worker.setParameters({preserve_interword_spaces:'1'});const {data}=await worker.recognize(file,{}, {blocks:true});if(!still())return;
- $('hubImportText').value=C.ocrScheduleGrid(data.blocks)||data.text||'';previewSchedule();if(!importPreview?.records.length)$('hubImportMsg').textContent+=' 可直接修正辨識文字，或改貼學校課程列表。';
+ if(!still())return;const canvas=await scheduleImageCanvas(file);if(!still())return;
+ const g=C.scheduleListGeometry(canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
+ if(g){const raw=await scheduleListOCR(canvas,g,worker,still);if(!still())return;$('hubImportText').value=raw;$('hubImportPeriod').checked=true}
+ else {await worker.setParameters({preserve_interword_spaces:'1',tessedit_char_whitelist:''});const {data}=await worker.recognize(canvas,{}, {blocks:true});if(!still())return;$('hubImportText').value=C.ocrScheduleGrid(data.blocks)||data.text||'';}
+ previewSchedule();if(!importPreview?.records.length)$('hubImportMsg').textContent+=' 可直接修正辨識文字，或改貼學校課程列表。';
  }catch(e){if(still())$('hubImportMsg').textContent='圖片辨識失敗，請改用貼上文字或重新選取圖片。'}
  finally{if(worker)try{await worker.terminate()}catch{}if(still()){importBusy=false;$('hubImportAnalyze').disabled=false;$('hubImportOcr').disabled=false}}
 }
