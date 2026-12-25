@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),C=require('./cloud-core.js'),vm=require('node:vm'),fs=require('node:fs');
+(async()=>{
+const m=new Map(),storage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+const a={'aeust-general':'true','aeust-settings':JSON.stringify({dept:'測試',year:113,goals:[12,8,8,58,42]}),'aeust-credits':JSON.stringify([{n:'測試課程😀',u:3,t:0,k:4,g:4,s:2,grade:'90'}])};C.apply(storage,'a:',a);assert.deepEqual(C.snapshot(storage,'a:'),a);assert.deepEqual(C.snapshot(storage,'b:'),{});assert.deepEqual(C.snapshot(storage,''),{});
+let e=await C.encode(a);assert.deepEqual(await C.decode({schema:1,hash:e.hash,count:e.chunks.length},e.chunks),a);
+let big={...a,'aeust-credits':JSON.stringify([{n:'測試',u:3,t:0,k:4,g:4,s:2,actual:'😀'.repeat(90000)}])};e=await C.encode(big);assert(e.chunks.length>1);assert.deepEqual(await C.decode({schema:1,hash:e.hash,count:e.chunks.length},e.chunks),big);e.chunks[0]+='x';await assert.rejects(()=>C.decode({schema:1,hash:e.hash,count:e.chunks.length},e.chunks));
+assert.equal(C.decide('a',null,null,true),'idle');assert.equal(C.decide('a',null,null,false),'push');assert.equal(C.decide('a','b',null,true),'pull');assert.equal(C.decide('a','b','a',false),'pull');assert.equal(C.decide('a','b','b',false),'push');assert.equal(C.decide('a','b','c',false),'conflict');assert.equal(C.decide('a',null,'c',false),'conflict');
+assert.throws(()=>C.validate({'secret':'"x"'}));assert.throws(()=>C.validate({'hank113mine':'[{"n":"x","id":"<script>","u":1,"t":0,"k":0,"s":2}]'}));
+console.log('PASS: private namespace, Unicode chunks, checksum, conflict decisions, validation');
+const elements=new Map(),el=id=>{if(!elements.has(id))elements.set(id,{textContent:'',value:'',hidden:false,disabled:false,addEventListener(){},close(){},showModal(){}});return elements.get(id)},remote=new Map();let cb,active='A';
+const b={start(fn){cb=fn;return fn(null)},google:async()=>cb({uid:active,email:active+'@example.invalid'}),login:async()=>cb({uid:active}),register:async()=>cb({uid:active}),reset:async()=>{},logout:async()=>cb(null),watch(){return()=>{}},read:async uid=>remote.get(uid)||{hash:null,data:{}},write:async(uid,data,expected)=>{assert.equal(remote.get(uid)?.hash??null,expected);const hash=await C.hash(data);remote.set(uid,{hash,data:structuredClone(data)});return hash}};
+const ctx={GradCore:C,localStorage:storage,document:{getElementById:el,addEventListener(){}},location:{hash:''},setTimeout:()=>0,clearTimeout(){},confirm:()=>true,URL,Blob,Date,console,addEventListener(){}};ctx.window=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync('cloud-ui.js','utf8'),ctx);await ctx.GraduationCloud.install(b);
+storage.setItem('aeust-general','true');await cb({uid:'A',email:'a@example.invalid'});assert.equal(ctx.GraduationCloud.scope(),'aeust-firebase:A:');assert.deepEqual(C.snapshot(storage,ctx.GraduationCloud.scope()),{});assert.equal(remote.size,0);
+await el('copyGuest').onclick();assert.equal(remote.get('A').data['aeust-general'],'true');
+const pa='aeust-firebase:A:';storage.setItem(pa+'aeust-general','false');await el('sync').onclick();assert.equal(remote.get('A').data['aeust-general'],'false');
+await cb(null);active='B';await cb({uid:'B',email:'b@example.invalid'});assert.deepEqual(C.snapshot(storage,'aeust-firebase:B:'),{});assert.equal(remote.has('B'),false);
+await cb(null);await cb({uid:'A'});const newer={'aeust-general':'true'};remote.set('A',{data:newer,hash:await C.hash(newer)});await el('sync').onclick();assert.equal(storage.getItem(pa+'aeust-general'),'true');
+storage.setItem(pa+'aeust-settings',a['aeust-settings']);const diff={'aeust-general':'false'};remote.set('A',{data:diff,hash:await C.hash(diff)});await el('sync').onclick();assert.equal(el('conflict').hidden,false);assert.equal(storage.getItem(pa+'aeust-general'),'true');assert.deepEqual(remote.get('A').data,diff);
+console.log('PASS: mocked Firebase login, guest migration, separate accounts, bidirectional sync, conflict without overwrite');
+})().catch(e=>{console.error(e);process.exit(1)})
