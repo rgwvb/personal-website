@@ -55,6 +55,38 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 </style><main><div class=row><div><h2 style="font-size:19px;margin:0" id=profile></h2></div><button id=mode onclick="switchMode()"></button></div>
 <section class=card id=road aria-label="畢業進度表"></section>
 <div class=grid><div class="card hero" id=hero></div><div class=card id=bars></div></div>
+<section class="card" id="gradeAnalytics" aria-label="成績分析">
+<div class="row"><h2>成績分析</h2><span class="tag" id="analyticsMode"></span></div>
+<div id="analyticsResult" aria-live="polite"></div>
+<button type="button" onclick="page(3);$('importBox').open=true;$('importBox').scrollIntoView({block:'start'})">匯入更多成績</button>
+<details id="analyticsMethod"><summary>計算方式與資料限制</summary><p>百分制平均與 GPA 試算均按學分加權；納入有數字學期成績的已通過及未通過課程，包括 0 分。期中分數、未修、在修、預排、零學分及僅有通過／不及格文字的紀錄不納入。GPA 採亞東科大學則百分等第對照（80／70／60／50 分對應 4／3／2／1 點，低於 50 為 0），以已匯入紀錄試算，不是正式成績單。重修、暑修及未匯入紀錄可能造成差異，請以教務處為準。</p><a href="https://acea.aeust.edu.tw/var/file/53/1053/img/978/542071579.pdf#page=5" target="_blank" rel="noopener noreferrer">亞東科大學則 第34、37條 ↗</a></details>
+</section>
+<section class="card" id="schoolSources" aria-label="校方資料來源">
+<h2>校方資料與課程查詢</h2>
+<div class="schoolSourceGrid">
+<a href="https://portal.aeust.edu.tw/?QueryMode=P&amp;mode=Query&amp;pname=CosQuery&amp;sid=CosQuery" target="_blank" rel="noopener noreferrer"><b>課程計畫表 ↗</b><small>依入學年、學制、學系查詢</small></a>
+<a href="https://portal.aeust.edu.tw/?mode=Query&amp;sid=CosQuery" target="_blank" rel="noopener noreferrer"><b>開課與課表查詢 ↗</b><small>學期課程、教師與班級</small></a>
+<a href="https://acea.aeust.edu.tw/" target="_blank" rel="noopener noreferrer"><b>教務處與行事曆 ↗</b><small>選課、學籍、輔系公告</small></a>
+</div><small>公開資料由校方提供；請使用適用入學年度的規定核對。目前提供官方入口，未自動擷取或更新課程表，不會取得學生的校務帳號、密碼或成績。</small>
+</section>
+<style>
+#gradeAnalytics,#schoolSources{margin:18px 0}
+#gradeAnalytics .analyticsMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.analyticsMetrics>div{padding:14px;border-radius:13px;background:#eef4fb;min-width:0}
+.analyticsMetrics b{display:block;font-size:28px;color:#173d67;font-variant-numeric:tabular-nums;line-height:1.5}
+.analyticsMetrics small{display:block}
+#gradeAnalytics h3{font-size:16px;margin:20px 0 8px}
+.analyticsTerm{display:grid;grid-template-columns:minmax(62px,1fr) 2.6fr minmax(65px,1fr) minmax(54px,.8fr);align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #edf1f6;font-variant-numeric:tabular-nums}
+.analyticsTerm progress{width:100%;height:10px;accent-color:#3676cd}
+.analyticsTerm .num{text-align:right}
+.analyticsHint{margin:10px 0;padding:10px 12px;border-radius:10px;background:#f3f6fa;color:#526579}
+.schoolSourceGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.schoolSourceGrid a{display:block;border:1px solid #dce6ef;border-radius:12px;padding:14px;text-decoration:none;color:#235bb1}
+.schoolSourceGrid a small{display:block;color:#60748a;margin-top:4px}
+#analyticsMethod{margin-top:12px;border-top:1px solid #e1e8f2}
+#analyticsMethod p{margin:8px 0;color:#526579}
+@media screen and (max-width:780px){body:not([data-page="0"]) #gradeAnalytics,body:not([data-page="0"]) #schoolSources{display:none}.schoolSourceGrid{grid-template-columns:1fr}.analyticsMetrics>div{padding:9px}.analyticsMetrics b{font-size:22px}.analyticsTerm{grid-template-columns:minmax(46px,.8fr) minmax(55px,1.6fr) minmax(52px,1fr) minmax(48px,.8fr);gap:6px;font-size:13px}}
+</style><script src="analytics.js?v=2"></script>
 <details class=card id=settings style="margin-top:14px"><summary>設定</summary></details><style>#batchImport{padding:14px;border:1px solid #d6e3f6;background:#f8fbff;border-radius:14px;margin:14px 0}#batchImport [hidden]{display:none!important}#batchImport h3{margin:0 0 4px}#batchDrop{padding:12px;border:2px dashed #acbfdc;background:white;border-radius:12px;margin:10px 0}#batchDrop.dragging{background:#dff7ee;border-color:#087861}#batchDrop label{font-weight:700;display:block;color:#2158a8}#batchFiles{display:block;width:100%;margin:6px 0}#batchStatus{font-weight:600;margin:8px 0}#batchProgress{width:100%;accent-color:#2158a8}#batchActions{display:flex;flex-wrap:wrap;gap:6px}#batchList{display:grid;gap:8px;margin:10px 0}.batchItem{padding:10px;border-radius:10px;border:1px solid #dbe4ef;background:white;display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start}.batchItem img{width:84px;height:72px;object-fit:contain;border:1px solid #e3e9f3;border-radius:6px}.batchItem b{overflow-wrap:anywhere}.batchItem pre{max-height:150px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere}.batchItem button{margin:6px 4px 0 0}.batchItem summary{display:block;min-height:0;margin-top:8px}.batchItem small{display:block}@media(max-width:580px){.batchItem{grid-template-columns:64px minmax(0,1fr)}.batchItem img{width:64px;height:64px}} .clearAll{color:#a62938;border-color:#e0a7af;background:#fff2f4;font-weight:700}.crossDirection{color:#087861;font-weight:600}#gradeTable input[data-col="6"]{min-width:180px}#gradeReview{border:1px solid #bccfe9;background:white;border-radius:12px;padding:12px;margin:12px 0}#gradeReview [hidden]{display:none!important}#gradeTableWrap{overflow:auto;max-height:580px;margin:10px 0}#gradeTable{border-collapse:collapse;width:100%;min-width:860px}#gradeTable th{position:sticky;top:0;background:#e8eef7;z-index:1;text-align:left;padding:8px 4px}#gradeTable td{border-bottom:1px solid #e4eaf1;padding:4px}#gradeTable input:not([type=checkbox]),#gradeTable select{width:100%;min-width:70px;padding:6px;font-size:14px;border-radius:6px}#gradeTable input[data-col="3"]{min-width:200px}#gradeTable input[data-col="2"]{min-width:110px}#gradeTable input[type=checkbox]{width:20px;min-height:20px}#gradeTable .bad{border:1px solid #dc7c69;background:#fff3ef}#gradeSources{display:flex;flex-wrap:wrap;gap:8px}#gradeSources a{display:block}#gradeSources img{width:100px;height:84px;object-fit:contain;border:1px solid #dae0ea}#gradeReviewStatus{margin:8px 0;color:#17477b;font-weight:600}</style><details class=card id=importBox style="margin-top:18px"><summary style="font-weight:bold;color:#235bc1">匯入資料（成績單 CSV／多張圖片／貼上）</summary>
 <p style="margin:10px 0">選擇 UTF-8 CSV、TSV，或從校務系統複製整張表貼到下方。只在此裝置處理，確認後合併至「我的紀錄」。</p>
 <input type=file id=upload accept=".csv,.tsv,.txt" aria-label="成績單檔案"> <button onclick="sample()">下載空白 CSV 範本</button>
@@ -468,7 +500,19 @@ function update(){try{gradStorage.setItem(key(),JSON.stringify(rows))}catch{$('f
 function calc(future,plan=false){let a=rows.filter(x=>x.s==2||future&&x.s==1||plan&&x.s==4),sum=k=>a.filter(x=>x.k==k).reduce((s,x)=>s+x.u,0),nums=req.map((r,k)=>Math.min(r,sum(k)))
 if(!custom)nums[1]=areas.slice(0,4).reduce((s,_,i)=>s+Math.min(2,a.filter(x=>x.g==i).reduce((v,x)=>v+x.u,0)),0)
 return {nums,total:nums.reduce((s,x)=>s+x,0),b:new Set(a.filter(x=>x.k==2).map(x=>x.g)).size,z:custom?rows.filter(x=>x.k==5&&x.s!=2).length:base.filter(x=>x[3]==5).length-a.filter(x=>x.k==5).length}}
-function draw(){overview();$('mode').hidden=custom;$('mode').textContent=demo?'示範中 · 切換我的紀錄':'我的紀錄 · 查看示範';let a=calc(false),b=calc(true),pct=total?+(a.total/total*100).toFixed(1):0,left=total-a.total
+function renderAnalytics(){
+ if(typeof GradAnalytics==="undefined"){$("analyticsResult").textContent="成績分析暫時無法載入，請重新整理。";return;}
+ const {all,terms:results}=GradAnalytics.summarize(rows),fmt=n=>n===null?'—':n.toFixed(2);
+ $('analyticsMode').textContent=demo?'示範模式':'個人已匯入資料';
+ const metrics=[[fmt(all.average),'加權平均 / 100'],[fmt(all.gpa),'GPA 試算 / 4.0'],[all.credits,'納入學分']];
+ const termLabel=i=>String(yr+Math.floor(i/2))+'-'+(i%2+1);
+ let html='<div class="analyticsMetrics">'+metrics.map(([v,n])=>'<div><small>'+n+'</small><b>'+v+'</b></div>').join('')+'</div>';
+ html+='<div class="analyticsHint">'+(all.count?'納入 '+all.count+' 筆數字期末成績，低於 60 分 '+all.failed+' 筆（'+all.failedCredits+' 學分）。':'尚無可分析的數字學期成績。請匯入成績單並核對。')+(all.missing?' 另有 '+all.missing+' 筆已結算紀錄缺數字成績。':'')+(all.qualitative?' '+all.qualitative+' 筆僅有通過／不通過文字，未納入平均。':'')+'</div>';
+ html+='<h3>各學期表現</h3><div class="analyticsTerm" aria-hidden="true"><b>學期</b><b>平均進度</b><b class="num">平均</b><b class="num">GPA</b></div>';
+ html+=results.map((b,i)=>'<div class="analyticsTerm"><b>'+termLabel(i)+'</b>'+(b.average===null?'<span>無數字成績</span>':'<progress aria-label="'+termLabel(i)+' 學期平均" max="100" value="'+b.average+'"></progress>')+'<span class="num">'+fmt(b.average)+'</span><span class="num">'+fmt(b.gpa)+'</span></div>').join('');
+ $('analyticsResult').innerHTML=html;
+}
+function draw(){overview();renderAnalytics();$('mode').hidden=custom;$('mode').textContent=demo?'示範中 · 切換我的紀錄':'我的紀錄 · 查看示範';let a=calc(false),b=calc(true),pct=total?+(a.total/total*100).toFixed(1):0,left=total-a.total
 let minors=rows.filter(x=>x.k==6),ms=v=>minors.filter(x=>x.s==v).reduce((n,x)=>n+x.u,0),all=calc(true,true).total
 let goal=20
 try{let v=Number(gradStorage.getItem(key()+'minorTarget'));if(Number.isInteger(v)&&v>=20&&v<=100)goal=v}catch{}
