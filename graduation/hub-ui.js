@@ -28,11 +28,48 @@ function line(k,r,sub,extra='',cls=''){return '<div class="hubItem '+cls+'"><div
 function list(items){return '<div class="hubList">'+(items.join('')||'<div class="hubEmpty">尚無紀錄</div>')+'</div>'}
 function head(k,extra=''){return '<div class="hubHead"><h3>'+labels[k]+'</h3><div class="hubActions">'+extra+btn('＋ 新增','new:'+k)+'</div></div>'}
 function schedule(){
- const chosen=$('hubTermFilter')?.value??'',allTerms=[...new Set(state.schedule.map(x=>x.term))].sort();
+ const chosen=preferredTerm??$('hubTermFilter')?.value??'';preferredTerm=null;const allTerms=[...new Set(state.schedule.map(x=>x.term))].sort();
  const filter=allTerms.includes(chosen)?chosen:allTerms[0]??'',rows=state.schedule.filter(x=>x.term===filter),cl=C.conflicts(rows);
  const table=days.map((d,i)=>'<tr><th scope="row">週'+d+'</th>'+ '<td>'+rows.filter(r=>r.day===i+1).sort((a,b)=>a.start.localeCompare(b.start)).map(r=>'<span class="hubSlot '+(cl.has(r.id)?'collision':'')+'">'+esc(r.start+'–'+r.end+'　'+r.name+(r.room?' · '+r.room:'')+(r.teacher?' · '+r.teacher:''))+'</span>').join('')+'</td></tr>').join('');
- return head('schedule',btn('下載課表圖片','scheduleImage')+btn('下週課表 ICS','scheduleIcs'))+'<label>顯示學期 <select id="hubTermFilter">'+allTerms.map(t=>'<option '+(t===filter?'selected':'')+' value="'+esc(t)+'">'+esc(t||'未指定')+'</option>').join('')+'</select></label>'+metrics([[rows.length,'上課時段'],[cl.size,'衝堂時段']])+ (cl.size?note('有 '+cl.size+' 個時段互相重疊，請核對課表。'):'')+'<div class="hubTableWrap"><table class="hubTable" style="min-width:0"><thead><tr><th>星期</th><th>上課時段</th></tr></thead><tbody>'+table+'</tbody></table></div>'+list(rows.map(r=>line('schedule',r,'週'+days[r.day-1]+' '+r.start+'–'+r.end+' · '+r.room+' · '+r.teacher,cl.has(r.id)?note('時段重疊'):'',cl.has(r.id)?'overdue':'')));
+ return head('schedule',btn('匯入課表／截圖','scheduleImport')+btn('下載課表圖片','scheduleImage')+btn('下週課表 ICS','scheduleIcs'))+'<label>顯示學期 <select id="hubTermFilter">'+allTerms.map(t=>'<option '+(t===filter?'selected':'')+' value="'+esc(t)+'">'+esc(t||'未指定')+'</option>').join('')+'</select></label>'+note('可透過校方公開查詢取得課表，複製表格或上傳截圖後批次匯入。尚未接通校方即時 API。')+metrics([[rows.length,'上課時段'],[cl.size,'衝堂時段']])+ (cl.size?note('有 '+cl.size+' 個時段互相重疊，請核對課表。'):'')+'<div class="hubTableWrap"><table class="hubTable" style="min-width:0"><thead><tr><th>星期</th><th>上課時段</th></tr></thead><tbody>'+table+'</tbody></table></div>'+list(rows.map(r=>line('schedule',r,'週'+days[r.day-1]+' '+r.start+'–'+r.end+' · '+r.room+' · '+r.teacher,cl.has(r.id)?note('時段重疊'):'',cl.has(r.id)?'overdue':'')));
 }
+let importRun=0,importBusy=false,importPreview=null,preferredTerm=null;
+function resetImport(){importRun++;importBusy=false;importPreview=null;const d=$('hubScheduleImport');if(d){$('hubImportText').value='';$('hubImportFile').value='';$('hubImportPreview').replaceChildren();$('hubImportMsg').textContent='';$('hubImportSave').disabled=true;$('hubImportAnalyze').disabled=false;$('hubImportOcr').disabled=false}}
+function openScheduleImport(){resetImport();const chosen=$('hubTermFilter')?.value||'';const now=new Date(),m=now.getMonth()+1,y=now.getFullYear()-1911-(m===1?1:0);$('hubImportTerm').value=chosen||y+'-'+(m>=8||m===1?1:2);$('hubImportPeriod').checked=false;$('hubScheduleImport').showModal()}
+function previewSchedule(){try{
+ const termLabel=$('hubImportTerm').value.trim(),ctx=context(),m=termLabel.match(/^(\d{3})-?([12])$/),i=m?(Number(m[1])-ctx.year)*2+Number(m[2])-1:-1;
+ const courses=ctx.rows.filter(r=>r.t===i&&[1,2,3,4].includes(r.s));
+ const parsed=C.parseSchedule($('hubImportText').value,{term:termLabel,allowPeriod:$('hubImportPeriod').checked,courses});importPreview=parsed;
+ const anyMatch=parsed.records.some(r=>r.matched);
+ $('hubImportPreview').innerHTML=parsed.records.map(({record:r,matched,code},i)=>'<fieldset class="hubImportRow"><legend><label><input type="checkbox" class="hubImportPick" '+(!anyMatch||matched?'checked':'')+'> '+(matched?'已比對個人課程':'待核對')+(code?' · '+esc(code):'')+'</label></legend><div class="hubForm">'+defs.schedule.filter(f=>f[0]!=='term').map(f=>formField(f,r)).join('')+'</div></fieldset>').join('')+(parsed.warnings.length?'<details><summary>'+parsed.warnings.length+' 行未辨識（未匯入）</summary><ul>'+parsed.warnings.slice(0,100).map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></details>':'');
+ $('hubImportMsg').textContent='辨識 '+parsed.records.length+' 個時段，'+parsed.records.filter(x=>x.matched).length+' 個符合已匯入課程；'+parsed.warnings.length+' 行未辨識。請核對所有欄位，再選擇儲存。';
+ $('hubImportSave').disabled=!parsed.records.length;
+ }catch(e){importPreview=null;$('hubImportPreview').replaceChildren();$('hubImportSave').disabled=true;$('hubImportMsg').textContent=e.message||'無法解析課表'}}
+function invalidatePreview(){importPreview=null;$('hubImportPreview').replaceChildren();$('hubImportSave').disabled=true}
+function applyScheduleImport(){if(!importPreview||importBusy)return;try{
+ const termLabel=$('hubImportTerm').value.trim();
+ const candidates=[...$('hubImportPreview').querySelectorAll('.hubImportRow')].filter(el=>el.querySelector('.hubImportPick').checked).map(el=>{const get=k=>el.querySelector('[name="'+k+'"]').value.trim();return {name:get('name'),term:termLabel,day:Number(get('day')),start:get('start'),end:get('end'),room:get('room'),teacher:get('teacher')}});
+ if(!candidates.length)throw Error('請先勾選要匯入的課程');
+ const result=C.mergeSchedule(state.schedule,candidates,id);if(result.added){preferredTerm=termLabel;save({...state,schedule:result.schedule})}
+ $('hubScheduleImport').close();toast('匯入 '+result.added+' 個時段；略過 '+result.duplicates+' 筆重複。原有課表未刪除。');
+ }catch(e){$('hubImportMsg').textContent=e.message||'匯入失敗'}}
+async function readScheduleImage(){if(importBusy)return;const file=$('hubImportFile').files[0];if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12*1024*1024){$('hubImportMsg').textContent='請選擇 12 MB 以內的 PNG、JPG 或 WebP 圖片';return}
+ const run=++importRun,still=()=>run===importRun&&$('hubScheduleImport').open;importBusy=true;invalidatePreview();$('hubImportAnalyze').disabled=true;$('hubImportOcr').disabled=true;let worker;
+ try{$('hubImportMsg').textContent='正在下載 OCR 模型（圖片不會上傳）…';const T=await root.loadOcr();if(!still())return;
+ worker=await T.createWorker(['chi_tra','eng'],1,{logger:m=>{if(still()&&m.status==='recognizing text')$('hubImportMsg').textContent='正在辨識課表 '+Math.round(m.progress*100)+'%'}});
+ if(!still())return;await worker.setParameters({preserve_interword_spaces:'1'});const {data}=await worker.recognize(file,{}, {blocks:true});if(!still())return;
+ $('hubImportText').value=C.ocrScheduleGrid(data.blocks)||data.text||'';previewSchedule();if(!importPreview?.records.length)$('hubImportMsg').textContent+=' 可直接修正辨識文字，或改貼學校課程列表。';
+ }catch(e){if(still())$('hubImportMsg').textContent='圖片辨識失敗，請改用貼上文字或重新選取圖片。'}
+ finally{if(worker)try{await worker.terminate()}catch{}if(still()){importBusy=false;$('hubImportAnalyze').disabled=false;$('hubImportOcr').disabled=false}}
+}
+function mountScheduleImport(){
+ const d=$('hubScheduleImport');
+ $('hubImportClose').onclick=()=>d.close();d.addEventListener('close',resetImport);
+ $('hubImportAnalyze').onclick=previewSchedule;$('hubImportOcr').onclick=readScheduleImage;$('hubImportSave').onclick=applyScheduleImport;
+ for(const k of ['hubImportText','hubImportTerm','hubImportPeriod'])$(k).addEventListener('input',invalidatePreview);
+ $('hubImportFile').addEventListener('change',()=>{if(!importBusy)invalidatePreview()});
+}
+
 function plans(){
  const ctx=context(),res=C.planEstimate(ctx.rows,ctx.req,state.plans,ctx.custom,term),goal=sum(ctx.req),passed=ctx.rows.filter(r=>r.s===2).length;
  const warnings=[];if(res.blocked.length)warnings.push('先修未確認：'+res.blocked.map(r=>r.name).join('、'));if(res.duplicate.length)warnings.push('已存在／重複，未重複計入：'+res.duplicate.map(r=>r.name).join('、'));
@@ -73,6 +110,7 @@ function actions(event){const b=event.target.closest('[data-hub-action]');if(!b)
  else if(action==='profile')openForm('profile',state.profile);
  else if(action==='calc')calc();
  else if(action==='calendar')calendar();
+ else if(action==='scheduleImport')openScheduleImport();
  else if(action==='scheduleImage')scheduleImage();
  else if(action==='scheduleIcs')scheduleIcs();
  else if(action==='portfolioCsv')download(csv([['分類','名稱','日期','單位','成果','說明'],...state.portfolio.map(r=>[r.kind,r.name,r.date,r.org,r.result,r.note])]),'學習歷程.csv','text/csv');
@@ -87,6 +125,6 @@ function mount(s,getContext){storage=s;context=getContext;load();$('studentHub')
  $('studentHub').addEventListener('click',e=>{const b=e.target.closest('[data-hub-tab]');if(b){tab=b.dataset.hubTab;toast('');render()}else actions(e)});
  $('studentHub').addEventListener('change',e=>{if(e.target.id==='hubPlanTerm'){term=+e.target.value;render()}if(e.target.id==='hubTermFilter')render();if(e.target.id==='hubRestore'){restore(e.target.files[0]);e.target.value=''}});
  $('studentHub').addEventListener('input',e=>{if(tab==='tools'&&e.target.type==='number')calc()});
- $('hubForm').addEventListener('submit',submit);$('hubDialogCancel').onclick=()=>$('hubDialog').close();$('hubDialog').addEventListener('close',()=>{editing=null});if(readFailed)toast('學生管理資料異常，已暫停儲存；原資料未修改。');render()}
-root.HubUI={mount,refresh(){if(storage){load();render()}},updateContext(){if(storage&&(tab==='plans'||tab==='opportunities'))render()},editing:()=>!!editing};
+ mountScheduleImport();$('hubForm').addEventListener('submit',submit);$('hubDialogCancel').onclick=()=>$('hubDialog').close();$('hubDialog').addEventListener('close',()=>{editing=null});if(readFailed)toast('學生管理資料異常，已暫停儲存；原資料未修改。');render()}
+root.HubUI={mount,refresh(){if(storage){if($('hubScheduleImport')?.open)$('hubScheduleImport').close();load();render()}},updateContext(){if(storage&&(tab==='plans'||tab==='opportunities'))render()},editing:()=>!!editing||!!$('hubScheduleImport')?.open};
 })(window);
