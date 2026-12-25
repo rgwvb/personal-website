@@ -53,7 +53,7 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 #audit .row{flex-wrap:wrap;padding:9px 0}#logs .row,#crossList .row{border-bottom:1px solid #edf1f6}#proofForm{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}#proofForm>*{min-width:0;max-width:100%}#proofName{flex:1 1 230px}
 @media(max-width:780px){#checks{grid-template-columns:1fr 1fr}body:not([data-page="4"]) #audit{display:none}#proofForm>*{width:100%}}
 </style><main><div class=row><div><h2 style="font-size:19px;margin:0" id=profile></h2><small>學生自製工具 · 非校方正式畢業審查</small></div><button id=mode onclick="switchMode()"></button></div>
-<details class=card id=settings style="margin-top:14px"><summary>設定</summary></details><style>#batchImport{padding:14px;border:1px solid #d6e3f6;background:#f8fbff;border-radius:14px;margin:14px 0}#batchImport [hidden]{display:none!important}#batchImport h3{margin:0 0 4px}#batchDrop{padding:12px;border:2px dashed #acbfdc;background:white;border-radius:12px;margin:10px 0}#batchDrop.dragging{background:#dff7ee;border-color:#087861}#batchDrop label{font-weight:700;display:block;color:#2158a8}#batchFiles{display:block;width:100%;margin:6px 0}#batchStatus{font-weight:600;margin:8px 0}#batchProgress{width:100%;accent-color:#2158a8}#batchActions{display:flex;flex-wrap:wrap;gap:6px}#batchList{display:grid;gap:8px;margin:10px 0}.batchItem{padding:10px;border-radius:10px;border:1px solid #dbe4ef;background:white;display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start}.batchItem img{width:84px;height:72px;object-fit:contain;border:1px solid #e3e9f3;border-radius:6px}.batchItem b{overflow-wrap:anywhere}.batchItem pre{max-height:150px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere}.batchItem button{margin:6px 4px 0 0}.batchItem summary{display:block;min-height:0;margin-top:8px}.batchItem small{display:block}@media(max-width:580px){.batchItem{grid-template-columns:64px minmax(0,1fr)}.batchItem img{width:64px;height:64px}}</style><details class=card id=importBox style="margin-top:18px"><summary style="font-weight:bold;color:#235bc1">匯入資料（成績單 CSV／多張圖片／貼上）</summary>
+<details class=card id=settings style="margin-top:14px"><summary>設定</summary></details><style>#batchImport{padding:14px;border:1px solid #d6e3f6;background:#f8fbff;border-radius:14px;margin:14px 0}#batchImport [hidden]{display:none!important}#batchImport h3{margin:0 0 4px}#batchDrop{padding:12px;border:2px dashed #acbfdc;background:white;border-radius:12px;margin:10px 0}#batchDrop.dragging{background:#dff7ee;border-color:#087861}#batchDrop label{font-weight:700;display:block;color:#2158a8}#batchFiles{display:block;width:100%;margin:6px 0}#batchStatus{font-weight:600;margin:8px 0}#batchProgress{width:100%;accent-color:#2158a8}#batchActions{display:flex;flex-wrap:wrap;gap:6px}#batchList{display:grid;gap:8px;margin:10px 0}.batchItem{padding:10px;border-radius:10px;border:1px solid #dbe4ef;background:white;display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start}.batchItem img{width:84px;height:72px;object-fit:contain;border:1px solid #e3e9f3;border-radius:6px}.batchItem b{overflow-wrap:anywhere}.batchItem pre{max-height:150px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere}.batchItem button{margin:6px 4px 0 0}.batchItem summary{display:block;min-height:0;margin-top:8px}.batchItem small{display:block}@media(max-width:580px){.batchItem{grid-template-columns:64px minmax(0,1fr)}.batchItem img{width:64px;height:64px}}#gradeReview{border:1px solid #bccfe9;background:white;border-radius:12px;padding:12px;margin:12px 0}#gradeReview [hidden]{display:none!important}#gradeTableWrap{overflow:auto;max-height:580px;margin:10px 0}#gradeTable{border-collapse:collapse;width:100%;min-width:860px}#gradeTable th{position:sticky;top:0;background:#e8eef7;z-index:1;text-align:left;padding:8px 4px}#gradeTable td{border-bottom:1px solid #e4eaf1;padding:4px}#gradeTable input:not([type=checkbox]),#gradeTable select{width:100%;min-width:70px;padding:6px;font-size:14px;border-radius:6px}#gradeTable input[data-col="3"]{min-width:200px}#gradeTable input[data-col="2"]{min-width:110px}#gradeTable input[type=checkbox]{width:20px;min-height:20px}#gradeTable .bad{border:1px solid #dc7c69;background:#fff3ef}#gradeSources{display:flex;flex-wrap:wrap;gap:8px}#gradeSources a{display:block}#gradeSources img{width:100px;height:84px;object-fit:contain;border:1px solid #dae0ea}#gradeReviewStatus{margin:8px 0;color:#17477b;font-weight:600}</style><details class=card id=importBox style="margin-top:18px"><summary style="font-weight:bold;color:#235bc1">匯入資料（成績單 CSV／多張圖片／貼上）</summary>
 <p style="margin:10px 0">選擇 UTF-8 CSV、TSV，或從校務系統複製整張表貼到下方。只在此裝置處理，確認後合併至「我的紀錄」。</p>
 <input type=file id=upload accept=".csv,.tsv,.txt" aria-label="成績單檔案"> <button onclick="sample()">下載空白 CSV 範本</button>
 <textarea style="width:100%;height:82px;padding:10px;border-radius:10px;border:1px solid #c5d3ea;margin:12px 0;font:inherit" id=raw aria-label="貼上成績單" placeholder="學期,類別,課號,課程名稱,學分,學期成績&#10;1131,專業必修,1ET1003,微積分,3,70"></textarea>
@@ -65,8 +65,13 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 <div id=batchDrop><label for=batchFiles>選擇多張截圖</label><input id=batchFiles type=file multiple accept="image/png,image/jpeg,image/webp" aria-label="選擇多張校務截圖"><small>支援 PNG、JPG、WebP。分頁截圖可分次加入，同一批共用 OCR 模型。</small></div>
 <div id=batchStatus role=status aria-live=polite></div>
 <progress id=batchProgress hidden value=0 max=1 aria-label="批次辨識進度"></progress>
-<div id=batchActions hidden><button type=button id=batchSocial>合併社會實踐欄位</button> <button type=button id=batchGrades>加入可辨識的成績列</button> <button type=button id=batchRetry>重試未辨識圖片</button> <button type=button id=batchClear>清空批次</button></div>
-<div id=batchList></div>
+<div id=batchActions hidden><button type=button id=batchSocial>合併社會實踐欄位</button> <button type=button id=batchGrades>核對全部成績單課程</button> <button type=button id=batchRetry>重試未辨識圖片</button> <button type=button id=batchClear>清空批次</button></div>
+<div id=batchList></div><section id=gradeReview hidden>
+<div class=row><div><h3>核對成績單課程</h3><small>依截圖的每一列整理。紅色空白或格式異常的欄位請補齊；取消勾選可略過該列。</small></div><button type=button id=closeGradeReview>關閉核對</button></div>
+<div id=gradeSources></div>
+<div id=gradeTableWrap><table id=gradeTable><thead><tr><th>匯入</th><th>學期</th><th>選修別</th><th>課號</th><th>課程名稱</th><th>學分</th><th>學期成績</th></tr></thead><tbody id=gradeRows></tbody></table></div>
+<div id=gradeReviewStatus role=status></div><button type=button class=btn id=confirmGradeRows>加入已確認課程並預覽</button>
+</section>
 <small>社會實踐採確認後的最新資料。成績列會交由既有成績單預覽核對。其他證明截圖僅分類及擷取文字，須手動認列。</small>
 </div><div id=backups><button onclick="backupFile()">備份目前紀錄</button><button onclick="$('restore').click()">還原個人紀錄</button><input type=file id=restore accept=".json" hidden onchange="restoreFile(this)"><small>跨裝置請先切到「我的紀錄」下載 JSON，再到新裝置還原。備份含成績及認列附件，請自行保管。</small></div><div id=report role=status></div><div id=sheet style="overflow:auto;max-height:310px"></div><button class=btn hidden id=apply onclick="commit()">確認合併至我的紀錄</button>
 </details>
@@ -512,7 +517,7 @@ async function scanBatchImage(item,worker,still,status){
 let draft={},raw=[]
 const img=new Image();img.src=item.url;await img.decode();if(!still())return null
 let canvas=document.createElement('canvas'),scale=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
-let geom=tableGeometry(canvas),whole=''
+let gradeGrid=gradeTableGeometry(canvas);if(gradeGrid)return await recognizeGradeGrid(canvas,gradeGrid,worker,still,status);let geom=tableGeometry(canvas),whole=''
 if(geom){
 status('已找到社會實踐表格，正辨識各欄位…',.25)
 await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789/.'})
@@ -527,15 +532,15 @@ let {data}=await worker.recognize(canvas);raw.push(data.text);whole=data.text;if
 }
 
 const compact=whole.replace(/\s+/g,'')
-let type=/學期成績|課程名稱|科目代碼|選修別|成績單/.test(compact)&&!/社會實踐|志工服務|新生定向|社會接軌/.test(compact)?'成績單':(!custom&&((geom&&Object.keys(draft).length>=4)||/社會實踐|志工服務|新生定向|社會接軌/.test(compact)))?'社會實踐':/跨領域|微學分/.test(compact)?'跨領域紀錄':/證照|技術士|獎狀|競賽|專業技術/.test(compact)?'專業技術證明':'其他／待分類'
-let grades=type==='成績單'?ocrGradeRows(whole):[]
+let parsedGrades=ocrGradeRows(whole);let type=likelyGradeTable(whole,parsedGrades)?'成績單':(!custom&&((geom&&Object.keys(draft).length>=4)||/社會實踐|志工服務|新生定向|社會接軌/.test(compact)))?'社會實踐':/跨領域|微學分/.test(compact)?'跨領域紀錄':/證照|技術士|獎狀|競賽|專業技術/.test(compact)?'專業技術證明':'其他／待分類'
+let grades=type==='成績單'?parsedGrades:[]
 return {type,draft:type==='社會實踐'?draft:{},grades,raw:raw.join('\n')}
 }
 function ocrGradeRows(raw){
 const cats='專業必修|專業選修|基礎通識|核心通識必修|核心通識|博雅通識|輔系必修|輔系選修'
 const out=[],grade='(?:[0-9]{1,3}(?:\\.[0-9]+)?|--|通過|及格|未通過|不及格|修習中|預排)'
 for(let line of raw.normalize('NFKC').split(/\r?\n/)){
-line=line.trim().replace(/(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g,'').replace(/\s+/g,' ')
+line=line.trim().replace(/[|。·]/g,' ').replace(/(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g,'').replace(/\s+/g,' ')
 let m=line.match(new RegExp('^(?:\\d{1,3} )?(\\d{3}[12]) ('+cats+') ([A-Za-z0-9]{5,14}) (.+)$'))
 if(!m)continue
 let tail=m[4],x=tail.match(new RegExp('^(?:[1-4] )?(.+?) (\\d{1,2}) ('+grade+') ('+grade+')$'))
@@ -547,6 +552,82 @@ out.push([m[1],m[2],m[3],course,String(credit),final])
 }
 return out
 }
+
+function gradeTableGeometry(canvas){
+let w=canvas.width,h=canvas.height,p=canvas.getContext('2d').getImageData(0,0,w,h).data,cols=new Uint32Array(w),rows=new Uint32Array(h)
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){let i=(y*w+x)*4,g=p[i+1];if(g>=135&&g<=198&&p[i+2]-g>=8){cols[x]++;rows[y]++}}
+let centers=(a,limit)=>{let groups=[];for(let i=0;i<a.length;i++)if(a[i]>limit){let last=groups.at(-1);if(last&&i-last.at(-1)<=Math.max(3,Math.round(w/700)*3))last.push(i);else groups.push([i])}return groups.map(g=>Math.round((g[0]+g.at(-1))/2))}
+let xs=centers(cols,h*.65),ys=centers(rows,w*.65)
+if(xs.length!==10||ys.length<5||ys.length>100)return null
+let widths=xs.slice(1).map((x,i)=>x-xs[i]),span=xs.at(-1)-xs[0]
+if(widths[0]>span*.09||widths[5]<span*.19||widths[2]<span*.06||widths[6]>span*.12||widths[8]>span*.12)return null
+if(ys.slice(1).some((y,i)=>y-ys[i]<10))return null
+return {xs,ys}
+}
+function gradeColumnCanvas(canvas,g,col){
+let c=document.createElement('canvas'),width=col===5?900:col===1?340:col===2?360:175,rowH=96;c.width=width;c.height=(g.ys.length-1)*rowH
+let ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height)
+const src=canvas.getContext('2d'),padding=Math.max(2,Math.round(canvas.width/700)*2)
+for(let i=0;i<g.ys.length-1;i++){
+let x=g.xs[col]+padding,y=g.ys[i]+padding,r=g.xs[col+1]-padding,b=g.ys[i+1]-padding
+if(r<=x||b<=y)continue
+let pix=src.getImageData(x,y,r-x,b-y),w=pix.width,h=pix.height,l=w,t=h,rr=-1,bb=-1
+for(let j=0;j<h;j++)for(let k=0;k<w;k++){
+let n=(j*w+k)*4,gray=Math.min(pix.data[n],pix.data[n+1],pix.data[n+2]);if(gray<150){l=Math.min(l,k);t=Math.min(t,j);rr=Math.max(rr,k);bb=Math.max(bb,j)}
+let v=Math.max(0,Math.min(255,Math.round((gray-25)*255/145)));pix.data[n]=pix.data[n+1]=pix.data[n+2]=v;pix.data[n+3]=255}
+if(rr<l||bb<t)continue
+let tile=document.createElement('canvas');tile.width=w;tile.height=h;tile.getContext('2d').putImageData(pix,0,0)
+let tw=rr-l+1,th=bb-t+1,scale=Math.min(5,(width-32)/tw,62/th),dw=tw*scale,dh=th*scale
+ctx.imageSmoothingEnabled=true;ctx.drawImage(tile,l,t,tw,th,(width-dw)/2,i*rowH+(rowH-dh)/2,dw,dh)
+}
+return {canvas:c,rowH}
+}
+function gradeWords(data,count,rowH){
+let a=Array.from({length:count},()=>[])
+for(let block of data.blocks||[])for(let para of block.paragraphs||[])for(let line of para.lines||[])for(let word of line.words||[]){
+if(!word.bbox)continue;let i=Math.floor((word.bbox.y0+word.bbox.y1)/2/rowH);if(i>=0&&i<count)a[i].push(word)
+}
+if(!a.some(x=>x.length)){let lines=data.text.trim().split(/\r?\n/).filter(x=>x.trim());if(lines.length===count)return lines;return a.map(()=> '')}
+return a.map(words=>words.sort((a,b)=>a.bbox.x0-b.bbox.x0).map(w=>w.text).join(''))
+}
+function cleanGradeCell(value,col){
+let s=String(value||'').normalize('NFKC').replace(/\s/g,'').replace(/[|。·，,]/g,'').trim()
+if(col===0)return /^\d{3}[12]$/.test(s)&&+s.slice(0,3)>=yr&&+s.slice(0,3)<yr+4?s:''
+if(col===1){let options=['專業必修','專業選修','基礎通識','核心通識必修','博雅通識','輔系必修','輔系選修'];return options.find(k=>s.includes(k))||({'核心通識':'核心通識必修','博雅通識':'博雅通識'}[s])||s}
+if(col===2)return s.toUpperCase().replace(/^I(?=[A-Z])/,'1').replace(/[^A-Z0-9]/g,'')
+if(col===6)return /^\d{1,2}$/.test(s)&&+s<=12?s:''
+if(col===8){s=s.replace(/^[~—–－]+$/,'--').replace(/^通过$/,'通過').replace(/^未通过$/,'未通過');return /^(?:100|\d{1,2})(?:\.\d+)?$/.test(s)&&+s<=100||['--','通過','及格','不及格','未通過','修習中','預排'].includes(s)?s:''}
+return s
+}
+async function recognizeGradeGrid(canvas,g,worker,still,status){
+let n=g.ys.length-1,table=Array.from({length:n},()=>Array(6).fill('')),raw=[]
+let fields=[[0,0,'學期'],[1,1,'選修別'],[2,2,'課號'],[5,3,'課程名稱'],[6,4,'學分'],[8,5,'學期成績']]
+for(let [src,col,label] of fields){
+if(!still())return null
+status('成績單逐欄辨識 · '+label,.1+col*.14)
+let parts=gradeColumnCanvas(canvas,g,src)
+let whitelist=src===0||src===6?'0123456789':src===2?'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789':src===8?'0123456789.-通過未不及格修習中預排':''
+await worker.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:whitelist})
+let {data}=await worker.recognize(parts.canvas,{}, {blocks:true})
+let vals=gradeWords(data,n,parts.rowH)
+for(let i=0;i<n;i++)table[i][col]=cleanGradeCell(vals[i],src)
+raw.push(label+':\n'+vals.map((x,i)=>(i+1)+' '+x).join('\n'))
+}
+return {type:'成績單',draft:{},grades:table,raw:raw.join('\n\n'),grid:true}
+}
+function likelyGradeTable(text,grades){
+let s=text.normalize('NFKC'),compact=s.replace(/\s/g,'')
+return grades.length>0||(/學期成績|課程名稱|科目代碼|選修別|成績單/.test(compact)&&!/社會實踐|志工服務|新生定向|社會接軌/.test(compact))||s.split('\n').filter(line=>/\b\d{3}[12]\b/.test(line)&&/[A-Z0-9]{5,}/i.test(line)&&/\d/.test(line.slice(-15))).length>=2||(/\b\d{3}[12]\b/.test(s)&&/[A-Z]{2}\d{4,}/i.test(s)&&/專業[必選]修|基礎通識|博雅通識/.test(compact))
+}
+function gradeFieldOk(v,i){
+if(i===0)return /^\d{3}[12]$/.test(v)&&+v.slice(0,3)>=yr&&+v.slice(0,3)<yr+4
+if(i===1)return /^(專業必修|專業選修|基礎通識|核心通識(?:必修)?|博雅通識|輔系[必選]修)$/.test(v)
+if(i===2)return /^[A-Z0-9]{5,14}$/i.test(v)
+if(i===3)return !!v.trim()
+if(i===4)return /^\d{1,2}$/.test(v)&&+v<=12
+return /^(?:100|\d{1,2})(?:\.\d+)?$/.test(v)&&+v<=100||['--','通過','及格','不及格','未通過','修習中','預排'].includes(v)
+}
+
 let batch=[],batchRun=0,batchBusy=false,batchReview=[]
 function openBatch(){page(3);$('importBox').open=true;$('batchImport').scrollIntoView({block:'nearest'})}
 function renderBatch(){
@@ -555,7 +636,7 @@ $('batchSocial').disabled=batchBusy||!batch.some(x=>x.type==='社會實踐')
 $('batchGrades').disabled=batchBusy||!batch.some(x=>x.grades?.length)
 $('batchRetry').disabled=batchBusy||!batch.some(x=>x.state==='error')
 $('batchList').innerHTML=batch.map((x,i)=>`<article class=batchItem><img src="${x.url}" alt="第 ${i+1} 張截圖"><div><b>${esc(x.name)}</b><small>${x.state==='queued'?'等待辨識':x.state==='running'?'辨識中…':x.state==='error'?'辨識失敗，可重試':esc(x.type||'待確認')+(x.saved?' · 已確認':'')}</small>
-${x.type==='社會實踐'?'<small>已辨識 '+Object.keys(x.draft).length+' / 6 欄</small><button data-social="'+i+'">核對社會實踐</button>':x.type==='成績單'?'<small>擷取 '+x.grades.length+' 筆候選課程（需校對；無法整理時可查看辨識文字）</small>':x.type?'<small>請依辨識文字手動確認用途。</small>':''}
+${x.type==='社會實踐'?'<small>已辨識 '+Object.keys(x.draft).length+' / 6 欄</small><button data-social="'+i+'">核對社會實踐</button>':x.type==='成績單'?'<small>找到 '+x.grades.length+' 列課程 · '+x.grades.filter(a=>a.every(gradeFieldOk)).length+' 列欄位完整</small><button data-grade="'+i+'" '+(!x.grades.length?'disabled':'')+'>核對課程 →</button>':x.type?'<small>請依辨識文字手動確認用途。</small>':''}
 ${x.raw?'<details><summary>查看辨識文字</summary><pre>'+esc(x.raw)+'</pre></details>':''}
 <button type=button data-remove="${i}" ${batchBusy?'disabled':''}>移除</button></div></article>`).join('')
 }
@@ -610,13 +691,12 @@ if(items.length===1){$('socialPreview').src=items[0].url;$('socialPreview').hidd
 $('socialMsg').textContent=conflicts.length?'截圖中有 '+conflicts.length+' 欄數值不一致，請對照原圖確認。':'已整理 '+items.length+' 張社會實踐截圖；請核對後儲存。'
 $('socialImport').scrollIntoView({block:'start'})
 }
-function appendBatchGrades(){
+function appendBatchGrades(candidates){
 let raw=$('raw').value.trim(),rows
 try{rows=raw?parse(raw):[['學期','選修別','課號','課程名稱','學分','學期成績']]}catch{return $('batchStatus').textContent='目前貼上的成績表格式有誤，請先修正。'}
 let has=new Map()
 for(let a of rows){if(a.length>=6&&/^\d{4}$/.test(a[0]))has.set(a[0]+'|'+a[2].toUpperCase(),a)}
 let n=0,conflict=0
-let candidates=batch.flatMap(x=>x.grades||[])
 let grouped=new Map()
 for(let a of candidates){let k=a[0]+'|'+a[2].toUpperCase();if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(a)}
 for(let [k,vals] of grouped){
@@ -635,14 +715,35 @@ $(id).ondragleave=()=>$(id).classList.remove('dragging')
 $(id).ondrop=e=>{e.preventDefault();$(id).classList.remove('dragging');addBatchFiles([...e.dataTransfer.files])}
 }
 document.addEventListener('paste',e=>{let files=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);if(files.length){e.preventDefault();addBatchFiles(files)}})
-$('batchList').onclick=e=>{let s=e.target.dataset.social,r=e.target.dataset.remove;if(s!=null)reviewBatchSocial([batch[+s]]);if(r!=null&&!batchBusy){let [x]=batch.splice(+r,1);URL.revokeObjectURL(x.url);renderBatch()}}
+$('batchList').onclick=e=>{let s=e.target.dataset.social,r=e.target.dataset.remove,g=e.target.dataset.grade;if(g!=null)openGradeReview([batch[+g]]);if(s!=null)reviewBatchSocial([batch[+s]]);if(r!=null&&!batchBusy){let [x]=batch.splice(+r,1);URL.revokeObjectURL(x.url);renderBatch()}}
 $('batchSocial').onclick=()=>reviewBatchSocial(batch.filter(x=>x.type==='社會實踐'))
-$('batchGrades').onclick=appendBatchGrades
+$('batchGrades').onclick=()=>openGradeReview(batch)
 $('batchRetry').onclick=()=>{batch.filter(x=>x.state==='error').forEach(x=>x.state='queued');runBatch()}
-$('batchClear').onclick=()=>{if(!confirm('清除本次待確認圖片？已儲存的學業與認列紀錄不受影響。'))return;batchRun++;batchBusy=false;batch.forEach(x=>URL.revokeObjectURL(x.url));batch=[];batchReview=[];$('batchStatus').textContent='已清空此次匯入。';$('batchProgress').hidden=true;renderBatch()}
+$('batchClear').onclick=()=>{if(!confirm('清除本次待確認圖片？已儲存的學業與認列紀錄不受影響。'))return;batchRun++;batchBusy=false;batch.forEach(x=>URL.revokeObjectURL(x.url));batch=[];batchReview=[];$('gradeReview').hidden=true;$('batchStatus').textContent='已清空此次匯入。';$('batchProgress').hidden=true;renderBatch()}
 $('socialReview').oninput=updateSocialReview
 $('socialReview').onsubmit=e=>{e.preventDefault();let s=getSocialForm();if(!s)return;let d=socialDetails(s);if(s.official==='yes'&&!d.pass&&!confirm('校方顯示通過，但辨識的時數或心得與條件不一致。確定保留這份資料供後續核對？'))return
 s.date=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});if(persist({...audit,social:s})){batch.filter(x=>batchReview.includes(x.id)).forEach(x=>x.saved=true);renderBatch();resetSocialImport();$('socialMsg').textContent='已更新社會實踐與畢業進度。'}}
+
+
+let gradeReviewItems=[],gradeDraft=[]
+function openGradeReview(items){
+gradeReviewItems=items.filter(x=>x.type==='成績單')
+gradeDraft=gradeReviewItems.flatMap((x,idx)=>(x.grades||[]).map((a,i)=>({source:idx,line:i+1,values:[...a],include:true})))
+if(!gradeDraft.length){$('batchStatus').textContent='尚未整理出可讀的成績列。請重新選擇清晰完整的截圖，或手動新增課程。';return}
+$('gradeReview').hidden=false
+$('gradeSources').innerHTML=gradeReviewItems.map((x,i)=>`<a href="${x.url}" target="_blank" rel="noopener"><img src="${x.url}" alt="第 ${i+1} 張成績單"><small>原圖 ${i+1} · ${x.grades.length} 列</small></a>`).join('')
+$('gradeRows').innerHTML=gradeDraft.map((r,i)=>'<tr><td><label><input type=checkbox data-row="'+i+'" data-col="include" checked> '+(r.source+1)+'-'+r.line+'</label></td>'+r.values.map((v,j)=>`<td><input aria-label="第${i+1}列${['學期','選修別','課號','課程名稱','學分','學期成績'][j]}" data-row="${i}" data-col="${j}" value="${esc(String(v)).replaceAll('"','&quot;')}" class="${gradeFieldOk(v,j)?'':'bad'}" ${j===4?'inputmode="numeric"':''}></td>`).join('')+'</tr>').join('')
+updateGradeReview();$('gradeReview').scrollIntoView({block:'start'})
+}
+function updateGradeReview(){
+let selected=gradeDraft.filter(r=>r.include),valid=selected.filter(r=>r.values.every(gradeFieldOk)).length
+$('gradeReviewStatus').textContent='勾選 '+selected.length+' 筆 · 欄位完整 '+valid+' 筆 · 待補 '+(selected.length-valid)+' 筆。確認後仍須在成績單預覽按「確認合併至我的紀錄」。'
+$('confirmGradeRows').disabled=!selected.length||valid!==selected.length
+}
+$('gradeRows').oninput=e=>{let el=e.target,idx=+el.dataset.row,j=el.dataset.col,r=gradeDraft[idx];if(!r)return;if(j==='include')r.include=el.checked;else{r.values[+j]=el.value.trim();el.classList.toggle('bad',!gradeFieldOk(r.values[+j],+j))}updateGradeReview()}
+$('closeGradeReview').onclick=()=>{$('gradeReview').hidden=true}
+$('confirmGradeRows').onclick=()=>{let selected=gradeDraft.filter(x=>x.include);if(!selected.length||selected.some(x=>!x.values.every(gradeFieldOk)))return;for(let r of gradeDraft){gradeReviewItems[r.source].grades[r.line-1]=r.values}
+appendBatchGrades(selected.map(x=>x.values));$('gradeReview').hidden=true;renderBatch()}
 
 page(0)
 
