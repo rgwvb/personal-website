@@ -1,0 +1,12 @@
+{
+  "data": {
+    "aeust-general": "true",
+    "aeust-settings": "{\"dept\":\"測試🧪\",\"year\":115,\"goals\":[12,8,8,58,42]}",
+    "aeust-credits": "[{\"n\":\"測試課程\",\"u\":3,\"t\":0,\"k\":3,\"s\":2}]",
+    "hank113mineAudit": "{\"logs\":[],\"courses\":[]}"
+  },
+  "hash": "24bba559986711b8d97e5a2066247be5ffebe95932966a58f8341c3602c7ca0a",
+  "chunks": [
+    "{\"aeust-general\":\"true\",\"aeust-settings\":\"{\\\"dept\\\":\\\"測試🧪\\\",\\\"year\\\":115,\\\"goals\\\":[12,8,8,58,42]}\",\"aeust-credits\":\"[{\\\"n\\\":\\\"測試課程\\\",\\\"u\\\":3,\\\"t\\\":0,\\\"k\\\":3,\\\"s\\\":2}]\",\"hank113mineAudit\":\"{\\\"logs\\\":[],\\\"courses\\\":[]}\"}"
+  ]
+}
