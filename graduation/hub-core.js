@@ -44,7 +44,7 @@ function planEstimate(rows,req,plans,custom,term){
 function requiredScore(current,weight,target){if(!Number.isFinite(current)||current<0||current>100||!Number.isFinite(weight)||weight<0||weight>=100||!Number.isFinite(target)||target<0||target>100)return null;return (target-current*weight/100)/(1-weight/100)}
 function averageNeeded(avg,credits,additional,target){if(![avg,credits,additional,target].every(Number.isFinite)||avg<0||avg>100||target<0||target>100||credits<0||additional<=0)return null;return (target*(credits+additional)-avg*credits)/additional}
 // Daytime period reference: official AEUST app guide (1101 example, verify current term).
-const periods=[null,['08:10','09:00'],['09:10','10:00'],['10:10','11:00'],['11:10','12:00'],['13:10','14:00'],['14:10','15:00'],['15:10','16:00'],['16:10','17:00'],['17:10','17:50']];
+const periods=[null,['08:10','09:00'],['09:10','10:00'],['10:10','11:00'],['11:10','12:00'],['13:10','14:00'],['14:10','15:00'],['15:10','16:00'],['16:10','17:00'],['17:10','17:50'],['18:00','18:20']];
 const norm=x=>String(x??'').normalize('NFKC').trim();
 const sameName=x=>norm(x).replace(/\s+/g,'').toLowerCase();
 function dayNumber(x){x=norm(x);const m=x.match(/^(?:(?:星期|週|周|禮拜)\s*)?([一二三四五六日天1-7])$/);return m?({'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'日':7,'天':7}[m[1]]||Number(m[1])):0}
@@ -57,18 +57,68 @@ function span(x,allowPeriod){const s=norm(x),m=s.match(/(\d{1,2}\s*:\s*\d{2})\s*
  return a<=b&&periods[a]&&periods[b]?[periods[a][0],periods[b][1]]:null;
 }
 function splitRecord(line){if(line.includes('\t'))return line.split('\t').map(norm);if(line.includes('|'))return line.replace(/^\s*\||\|\s*$/g,'').split('|').map(norm);if(line.includes(',')){let out=[],buf='',quote=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'){if(quote&&line[i+1]==='"'){buf+='"';i++}else quote=!quote}else if(c===','&&!quote){out.push(norm(buf));buf=''}else buf+=c}out.push(norm(buf));return out}return line.trim().split(/\s{2,}/).map(norm)}
+// Recognize the school portal's 7-column purple "修課清單" grid, not the identity card above it.
+// Coordinates are discovered from long white grid rules and the repeated row spacing.
+function scheduleListGeometry(p,w,h){
+ if(!p||p.length!==w*h*4||w<300||h<120)return null;
+ const white=(x,y)=>{let i=(y*w+x)*4,a=p[i],b=p[i+1],c=p[i+2];return Math.min(a,b,c)>235&&Math.max(a,b,c)-Math.min(a,b,c)<18};
+ const purple=(x,y)=>{let i=(y*w+x)*4,a=p[i],b=p[i+1],c=p[i+2];return a>=75&&a<=175&&b>=45&&b<=135&&c-b>=35&&a-b>=15&&c>=a};
+ const groups=(a,limit)=>{let g=[];for(let i=0;i<a.length;i++)if(a[i]>=limit){let last=g.at(-1);if(last&&i-last.at(-1)<=2)last.push(i);else g.push([i])}return g.map(v=>Math.round((v[0]+v.at(-1))/2))};
+ const counts=new Uint32Array(h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(white(x,y))counts[y]++;
+ const hs=groups(counts,w*.65);let best=null;
+ for(let i=0;i<hs.length-2;i++){
+  const step=hs[i+1]-hs[i];if(step<12||step>h*.25)continue;
+  let j=i+1;while(j+1<hs.length&&Math.abs(hs[j+1]-hs[j]-step)<=Math.max(2,step*.12))j++;
+  if(j-i<2)continue;
+  const headerY=Math.round((hs[i]+hs[i+1])/2);let pc=0;for(let x=0;x<w;x++)if(purple(x,headerY))pc++;
+  // i is the rule above the header row; next is the start of the course rows.
+  if(pc<w*.4)continue;
+  const ys=hs.slice(i+1,j+1);if(ys.length<2||ys.length>101)continue;
+  const cols=new Uint32Array(w);for(let y=ys[0]+2;y<ys.at(-1)-1;y++)for(let x=0;x<w;x++)if(white(x,y))cols[x]++;
+  const xs=groups(cols,(ys.at(-1)-ys[0])*.70);if(xs.length!==8)continue;
+  const width=xs.at(-1)-xs[0],widths=xs.slice(1).map((x,k)=>(x-xs[k])/width);
+  if(width<w*.65||widths[3]<.22||widths[6]<.17||widths[0]>.15||widths[4]>.14||widths[5]>.16||widths.some(x=>x<.035))continue;
+  if(!best||ys.length>best.ys.length)best={xs,ys};
+ }
+ return best;
+}
+function normalizeTermLabel(s){const m=norm(s).replace(/\s/g,'').match(/^(\d{3})-?([12])$/);return m?m[1]+'-'+m[2]:''}
+function scheduleSourceTerms(raw){
+ const out=new Set();let idx=-1;
+ for(const line of String(raw).split(/\r?\n/)){const cols=splitRecord(line),h=cols.findIndex(x=>/^(學期|學年度學期)$/.test(x.replace(/\s/g,'')));if(h>=0){idx=h;continue}if(idx>=0){const t=normalizeTermLabel(cols[idx]);if(t)out.add(t)}}
+ return [...out];
+}
+// AEUST three-digit code: first digit weekday, final two digits period. Room is in brackets.
+function decodeScheduleCodes(value){
+ const s=norm(value).replace(/\s+/g,'').replace(/[，、；;]/g,',').replace(/[【〔(]/g,'[').replace(/[】〕)]/g,']');
+ if(!s)return null;
+ const result=[];let rest=s;
+ while(rest){const m=rest.match(/^([1-7]\d{2}(?:,[1-7]\d{2})*)(?:\[([^\]]+)\])?(?:,|$)/);
+  if(!m)return null;
+  const room=(m[2]||'').replace(/教室$/,'');for(const code of m[1].split(',')){const day=+code[0],period=+code.slice(1);if(!periods[period])return null;result.push({day,period,room})}
+  rest=rest.slice(m[0].length);
+ }
+ const unique=[...new Map(result.map(v=>[v.day+':'+v.period+':'+v.room,v])).values()].sort((a,b)=>a.day-b.day||a.period-b.period||a.room.localeCompare(b.room));
+ const blocks=[];for(const v of unique){const prev=blocks.at(-1),range=periods[v.period],minutes=t=>+t.slice(0,2)*60+ +t.slice(3);
+  if(prev&&prev.day===v.day&&prev.room===v.room&&prev.last===v.period-1&&minutes(range[0])-minutes(prev.range[1])<=20){prev.range[1]=range[1];prev.last=v.period}
+  else blocks.push({day:v.day,room:v.room,range:[...range],last:v.period});
+ }
+ return blocks;
+}
+
 function parseSchedule(raw,{term='',allowPeriod=false,courses=[]}={}){
  if(typeof raw!=='string'||raw.length>80000)throw Error('課表文字過長，請分次匯入（每次 80,000 字元以內）');
  if(!term.trim()||term.length>24)throw Error('請先填寫學期');
  const records=[],warnings=[];let header=null,grid=null;const seen=new Set();
- const aliases={name:['課程名稱','課名','課程','科目','科目名稱','名稱'],code:['課號','課程代號','課程代碼','科目代號'],day:['星期','週','周','上課日'],start:['開始','開始時間','上課時間起'],end:['結束','結束時間','下課時間'],slot:['課程時間','上課時間','時段','節次','上課節次','時間'],room:['教室','上課教室','地點'],teacher:['授課教師','授課老師','教師','老師']};
+ const aliases={name:['課程名稱','課名','課程','科目','科目名稱','名稱'],code:['課號','課程代號','課程代碼','科目代號'],day:['星期','週','周','上課日'],start:['開始','開始時間','上課時間起'],end:['結束','結束時間','下課時間'],term:['學期','學年度學期'],slot:['課程時間','上課時間','上課時間[教室]','上課時間(教室)','上課時間教室','時段','節次','上課節次','時間'],room:['教室','上課教室','地點'],teacher:['授課教師','授課老師','教師','老師']};
  const find=(cols,k)=>cols.findIndex(x=>aliases[k].includes(x.replace(/\s/g,'')));
  function add(name,code,day,range,room,teacher,line){
   name=norm(name);code=norm(code);room=norm(room);teacher=norm(teacher);
-  if(!name||!day||!range||name.length>160||room.length>80||teacher.length>80){warnings.push('第 '+line+' 行：缺少有效課名、星期或時間，未加入');return}
   const codeMatches=code?courses.filter(r=>[r.code,r.id].some(v=>v&&sameName(v)===sameName(code))):[];
   const names=courses.filter(r=>[r.actual,r.n].some(v=>v&&sameName(v)===sameName(name)));
   const matches=codeMatches.length?codeMatches:names,matched=matches.length===1;
+  if(codeMatches.length===1)name=norm(codeMatches[0].actual||codeMatches[0].n)||name;
+  if(!name||!day||!range||name.length>160||room.length>80||teacher.length>80){warnings.push('第 '+line+' 行：缺少有效課名、星期或時間，未加入');return}
   const r={name,term:term.trim(),day,start:range[0],end:range[1],room,teacher};
   const k=scheduleKey(r);if(seen.has(k))return;seen.add(k);
   if(records.length>=250)throw Error('每次最多匯入 250 個時段');
@@ -89,6 +139,9 @@ function parseSchedule(raw,{term='',allowPeriod=false,courses=[]}={}){
    cols.forEach((v,j)=>{if(grid.days[j]&&v&&!/^(?:-|—|空堂|無課|無)$/.test(v)){const p=v.split(/\s*[／/]\s*/);add(p[0],'',grid.days[j],range,p[1]||'',p[2]||'',n)}});continue;
   }
   if(header){const get=k=>header[k]>=0?cols[header[k]]||'':'';let d=dayNumber(get('day')),slot=get('slot');
+   if(header.term>=0){const source=normalizeTermLabel(get('term'));if(!source||source!==normalizeTermLabel(term)){warnings.push('第 '+n+' 行：學期無法確認或與所選學期不同');continue}}
+   if(!d&&/^[1-7]\d{2}/.test(norm(slot).replace(/\s/g,''))){const decoded=decodeScheduleCodes(slot);if(!allowPeriod||!decoded){warnings.push('第 '+n+' 行：節次代碼無法換算（請確認使用節次參考或修正原文）');continue}for(const b of decoded)add(get('name'),get('code'),b.day,b.range,b.room||get('room'),get('teacher'),n);continue}
+
    if(!d){const m=slot.match(/^(?:星期|週|周|禮拜)\s*([一二三四五六日天1-7])\s*[:：]?\s*/);if(m){d=dayNumber(m[1]);slot=slot.slice(m[0].length)}}
    const start=clock(get('start')),end=clock(get('end'));add(get('name'),get('code'),d,start&&end&&start<end?[start,end]:span(slot,allowPeriod),get('room'),get('teacher'),n);continue;
   }
@@ -132,6 +185,6 @@ function ocrScheduleGrid(blocks){
  return cells.some(row=>row.some(ws=>ws.length))?text:'';
 }
 
-const api={ocrScheduleGrid,parseSchedule,mergeSchedule,empty,validate,conflicts,planEstimate,requiredScore,averageNeeded,kinds};
+const api={scheduleListGeometry,scheduleSourceTerms,decodeScheduleCodes,ocrScheduleGrid,parseSchedule,mergeSchedule,empty,validate,conflicts,planEstimate,requiredScore,averageNeeded,kinds};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.HubCore=api;
 })(typeof window==='undefined'?globalThis:window);
