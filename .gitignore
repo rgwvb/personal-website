@@ -1,0 +1,23 @@
+# Local development and private data: do not publish to GitHub Pages.
+node_modules/
+.env
+.env.*
+!.env.example
+.private/
+private/
+private-data/
+backups/
+exports/
+*.local.json
+*.local.csv
+*.csv
+*.tsv
+*.xlsx
+*.zip
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
+firebase-debug.log*
+.firebaserc.local
+.DS_Store
+Thumbs.db
