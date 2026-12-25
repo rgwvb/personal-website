@@ -49,9 +49,9 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 <header><nav><h1 style="font-size:clamp(15px,4.5vw,21px)">亞東學分管理系統</h1><button onclick="window.print()">列印 / PDF</button></nav></header>
 <style>
 #audit{margin:18px 0;overflow-wrap:anywhere}#audit [hidden]{display:none}#audit details{border-top:1px solid #e1e8f2;margin-top:15px;padding-top:6px}#audit summary,#estimate{color:#2258a7;font-weight:650}
-#checks{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:15px 0}#checks>div{padding:14px;background:#f1f6fc;border-radius:14px}#checks strong,#audit small{display:block}#checks strong small{display:inline}#checks progress{width:100%;accent-color:#098575;height:10px}
+#checks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}#checks>div{padding:14px;background:#f1f6fc;border-radius:14px}#checks strong,#audit small{display:block}#checks strong small{display:inline}#checks progress{width:100%;accent-color:#098575;height:10px}
 #audit .row{flex-wrap:wrap;padding:9px 0}#logs .row,#crossList .row{border-bottom:1px solid #edf1f6}#proofForm{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}#proofForm>*{min-width:0;max-width:100%}#proofName{flex:1 1 230px}
-@media(max-width:780px){#checks{grid-template-columns:1fr 1fr}#checks>div:last-child{grid-column:1/-1}body:not([data-page="4"]) #audit{display:none}#proofForm>*{width:100%}}
+@media(max-width:780px){#checks{grid-template-columns:1fr 1fr}body:not([data-page="4"]) #audit{display:none}#proofForm>*{width:100%}}
 </style><main><div class=row><div><h2 style="font-size:19px;margin:0" id=profile></h2><small>學生自製工具 · 非校方正式畢業審查</small></div><button id=mode onclick="switchMode()"></button></div>
 <details class=card id=settings style="margin-top:14px"><summary>設定</summary></details><details class=card id=importBox style="margin-top:18px"><summary style="font-weight:bold;color:#235bc1">匯入成績單（CSV 或貼上）</summary>
 <p style="margin:10px 0">選擇 UTF-8 CSV、TSV，或從校務系統複製整張表貼到下方。只在此裝置處理，確認後合併至「我的紀錄」。</p>
@@ -77,7 +77,7 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 <section class=card id=audit>
 <div class=row><h2>畢業門檻</h2><a href="https://en.aeust.edu.tw/p/412-1047-1206.php?Lang=zh-tw" target=_blank rel=noopener>電子系規定 ↗</a></div>
 <b id=estimate></b><div id=checks></div>
-<small>僅計入你標記為「已認列」的項目。語言表達由通識中心審查。請向學務處核對全部要求後再新增「社會實踐整體確認」。</small>
+<small>僅計入你標記為「已認列」的項目。請向學務處核對全部要求後再新增「社會實踐整體確認」。</small>
 <details><summary>跨領域課程對照</summary><small>僅採計已通過且經認列的課程。跨系選修與微學分合計至少 4 學分，不重複增加主修總學分。輔系課程預設不採計。</small><div id=crossList></div></details>
 <details open><summary>認列紀錄與證明</summary><div id=logs></div>
 <form id=proofForm>
@@ -256,7 +256,7 @@ async function restoreFile(input){
  }catch{alert('讀取或儲存失敗，請確認選的是本系統的 JSON 備份，並開啟瀏覽器本機儲存。')}finally{input.value=''}
 }
 
-const types=['專業技術','語言表達','軟能力講座','服務學習課程','志工服務','社會實踐整體確認']
+const types=['專業技術','舊紀錄（不列計）','軟能力講座','服務學習課程','志工服務','社會實踐整體確認']
 const paths=['政府機關乙級技術士或專業證照','民間團體乙級技術士或專業證照','研討會或期刊論文','專業雜誌文章','通過專利案','專業競賽佳作以上','系上校外實習滿 160 小時且及格','通過國家考試','考取教育部認可研究所']
 const states=['準備中','待認列','已認列','未認列']
 let audit,modeKey
@@ -281,16 +281,16 @@ let id=JSON.stringify([x.code||x.n,x.t]),v=choices.get(id)??(/^(1HA|1TC|DN)/.tes
 if(x.s==2){if(v===2)full+=x.u;if(v===3)micro+=x.u}
 return {x,id,v}})
 let cross=full+Math.min(micro,2),lecture=hours(2),vol=hours(4)
-return {candidates,cross,micro,lecture,vol,ok,done:[ok(0),ok(1),lecture>=24,(ok(3)||vol>=12),cross>=4,ok(5)]}
+return {candidates,cross,micro,lecture,vol,ok,done:[ok(0),lecture>=24,(ok(3)||vol>=12),cross>=4,ok(5)]}
 }
 function paintAudit(){
-if(modeKey!==key()+'Audit'){ $('proofForm').reset();$('editId').value='';$('clearProof').hidden=true;syncType();try{audit=readAudit()}catch{modeKey=null;$('road').textContent=$('checks').textContent='無法讀取門檻資料，請檢查瀏覽器儲存設定。';return}}
+if(modeKey!==key()+'Audit'){ $('proofType').innerHTML=proofOptions(); $('proofForm').reset();$('editId').value='';$('clearProof').hidden=true;syncType();try{audit=readAudit()}catch{modeKey=null;$('road').textContent=$('checks').textContent='無法讀取門檻資料，請檢查瀏覽器儲存設定。';return}}
 let {candidates,cross,micro,lecture,vol,ok,done}=auditStats(audit,rows),a=calc(false)
 let ready=a.total===128&&a.b>=2&&!a.z&&done.every(Boolean)
 let pending=k=>audit.logs.some(x=>x.k===k&&x.s===1)
 roadmap(a,{done,lecture,vol,candidates,cross},pending)
-let tiles=[['專業技術',+done[0],1,'項',pending(0)?'有資料待認列':'入學後取得，九選一'],['語言表達',+done[1],1,'項',pending(1)?'待通識中心認列':'依通識中心審核'],['軟能力講座',lecture,24,'小時','累計認列時數'],['自我實踐',ok(3)?1:vol,ok(3)?1:12,ok(3)?'學期':'小時',ok(3)?'服務學習課程':'志工服務或服務學習一學期'],['跨領域',cross,4,'學分',`微學分採計 ${Math.min(2,micro)}，上限 2`]]
-$('estimate').textContent=ready?'試算已達標，請以校方審核為準':`主修 ${a.total} / 128 學分 · ${done.filter(Boolean).length} / 6 項檢核完成${ok(5)?'':' · 社會實踐待確認'}`
+let tiles=[['專業技術',+done[0],1,'項',pending(0)?'有資料待認列':'入學後取得，九選一'],['軟能力講座',lecture,24,'小時','累計認列時數'],['自我實踐',ok(3)?1:vol,ok(3)?1:12,ok(3)?'學期':'小時',ok(3)?'服務學習課程':'志工服務或服務學習一學期'],['跨領域',cross,4,'學分',`微學分採計 ${Math.min(2,micro)}，上限 2`]]
+$('estimate').textContent=ready?'試算已達標，請以校方審核為準':`主修 ${a.total} / 128 學分 · ${done.filter(Boolean).length} / ${done.length} 項檢核完成${ok(5)?'':' · 社會實踐待確認'}`
 $('checks').innerHTML=tiles.map(([name,v,max,u,tip],i)=>`<div><b>${name}</b><strong>${v} / ${max} <small>${u}</small></strong><progress value="${Math.min(v,max)}" max="${max}"></progress><small>${done[i]?'已達標':'尚缺 '+ +(max-v).toFixed(2)+' '+u} · ${tip}</small></div>`).join('')
 $('crossList').innerHTML=candidates.map(({x,v},i)=>`<div class=row><div>${esc(x.n)}<small>${terms[x.t]} · ${x.u} 學分 · ${statusList[x.s]} · ${cats[x.k]}</small></div><select aria-label="第 ${i+1} 門認列方式" data-i="${i}">${opts(['不採計','待認列','跨系已認列','微學分已認列'],v)}</select></div>`).join('')||'匯入成績單後，這裡會列出專業選修和輔系課程。'
 $('crossList').onchange=e=>{let m=new Map(audit.courses);m.set(candidates[e.target.dataset.i].id,+e.target.value);if(!persist({...audit,courses:[...m]}))paintAudit()}
@@ -299,16 +299,17 @@ $('logs').innerHTML=audit.logs.map((v,i)=>`<div class=row><div><small>${types[v.
 function syncType(){
 let k=+$('proofType').value
 $('route').hidden=k!==0;$('hours').hidden=!(k===2||k===4);$('hours').required=!$('hours').hidden
-$('proofName').placeholder=['獎項、證照或實習名稱','檢定及分數或替代課程','講座名稱','服務學習課名與學期','志工活動名稱','學務處確認結果'][k]
+$('proofName').placeholder=['獎項、證照或實習名稱','舊紀錄名稱','講座名稱','服務學習課名與學期','志工活動名稱','學務處確認結果'][k]
 $('removeLog').hidden=$('editId').value===''
 }
+function proofOptions(legacy=false){return types.map((t,k)=>k===1&&!legacy?'':'<option value="'+k+'">'+t+'</option>').join('')}
 function editLog(i){
-let v=audit.logs[i];$('proofForm').reset();$('editId').value=v?i:''
+let v=audit.logs[i];$('proofForm').reset();$('proofType').innerHTML=proofOptions(v?.k===1);$('editId').value=v?i:''
 if(v){$('proofType').value=v.k;$('approval').value=v.s;$('date').value=v.date;$('hours').value=v.h||''
 let j=paths.findIndex(p=>v.name.startsWith(p+'｜'));$('route').value=Math.max(0,j);$('proofName').value=j<0?v.name:v.name.slice(paths[j].length+1)}
 $('clearProof').hidden=!v?.file;syncType();$('proofForm').open=true;$('proofName').focus()
 }
-$('proofType').innerHTML=opts(types);$('approval').innerHTML=opts(states,1);$('route').innerHTML=opts(paths)
+$('proofType').innerHTML=proofOptions();$('approval').innerHTML=opts(states,1);$('route').innerHTML=opts(paths)
 $('logs').onclick=e=>{let {edit,file}=e.target.dataset;if(edit!=null)editLog(+edit)
 if(file!=null){let a=document.createElement('a');a.href=audit.logs[file].file;a.download='認列證明.'+a.href.split(';')[0].split('/')[1];a.click()}}
 $('removeLog').onclick=()=>{if(confirm('刪除此紀錄和附帶的證明？')&&persist({...audit,logs:audit.logs.filter((_,i)=>i!==+$('editId').value)}))editLog(-1)}
@@ -325,28 +326,27 @@ if(persist({...audit,logs})){editLog(-1);$('logs').scrollIntoView({block:'neares
 function roadmap(a,stats,pending){
 const {done,lecture,vol,candidates,cross}=stats
 const next=calc(true).total, missing=128-a.total, school=[missing&&`缺 ${missing} 學分`,a.b<2&&`博雅缺 ${2-a.b} 類`,a.z&&`零學分課缺 ${a.z} 門`].filter(Boolean)
-const social=[!done[2]&&`講座缺 ${+(24-lecture).toFixed(2)} 小時`,!done[3]&&`志工缺 ${+(12-vol).toFixed(2)} 小時或修服務學習`,!done[5]&&'待學務處確認'].filter(Boolean)
+const social=[!done[1]&&`講座缺 ${+(24-lecture).toFixed(2)} 小時`,!done[2]&&`志工缺 ${+(12-vol).toFixed(2)} 小時或修服務學習`,!done[4]&&'待學務處確認'].filter(Boolean)
 const checks=[
 ['主修課程',!school.length,false,school.join('、')],
 ['專業技術',done[0],pending(0),pending(0)?'核對競賽或證照等認列結果':'完成九項資格中的一項'],
-['語言表達',done[1],pending(1),'確認通識中心認證結果'],
 ['社會實踐',!social.length,[2,3,4,5].some(pending),social.join('、')],
-['跨領域',done[4],candidates.some(c=>c.v===1&&c.x.s===2),`還缺 ${Math.max(0,4-cross)} 學分，微學分最多計 2 學分`]]
+['跨領域',done[3],candidates.some(c=>c.v===1&&c.x.s===2),`還缺 ${Math.max(0,4-cross)} 學分，微學分最多計 2 學分`]]
 const n=checks.filter(x=>x[1]).length,pct=+(a.total/128*100).toFixed(1)
-$('road').innerHTML=`<div class=row><div><small>${demo?'示範資料':'我的紀錄'}　／　畢業資格試算</small><h2>我能畢業了嗎？</h2></div><b class="verdict ${n===5?'yes':''}">${n===5?'試算達標，待校方審核':missing?'還差 '+missing+' 學分'+(checks.slice(1).every(x=>x[1])?'':'，另有 '+checks.slice(1).filter(x=>!x[1]).length+' 項待完成或確認'):'學分已滿，仍有條件待確認'}</b></div>
+$('road').innerHTML=`<div class=row><div><small>${demo?'示範資料':'我的紀錄'}　／　畢業資格試算</small><h2>我能畢業了嗎？</h2></div><b class="verdict ${n===checks.length?'yes':''}">${n===checks.length?'試算達標，待校方審核':missing?'還差 '+missing+' 學分'+(checks.slice(1).every(x=>x[1])?'':'，另有 '+checks.slice(1).filter(x=>!x[1]).length+' 項待完成或確認'):'學分已滿，仍有條件待確認'}</b></div>
 <div class=roadline><b>主修學分　${a.total} / 128</b><b>${pct}%</b></div>
 <div class=track role=progressbar aria-label="主修學分" aria-valuenow="${a.total}" aria-valuemin="0" aria-valuemax="128"><i style="width:${a.total/1.28}%"></i><i style="width:${(next-a.total)/1.28}%"></i></div>
 <small>藍色為已通過，淺綠色為修習中可補的 ${next-a.total} 學分。若在修全過，預計還差 ${128-next} 學分。</small>
-<div class=roadline><b>畢業條件　${n} / 5 類達標</b><button onclick="$('roadTable').open=!$('roadTable').open">查看／收合明細</button></div>
+<div class=roadline><b>畢業條件　${n} / ${checks.length} 類達標</b><button onclick="$('roadTable').open=!$('roadTable').open">查看／收合明細</button></div>
 <div class=steps>${checks.map(([label,pass,wait],i)=>`<div class="${pass?'passed':wait?'wait':''}"><i></i><b>${label}</b><small>${pass?'✓ 達標':wait?'待認列':i===0?'未完成':'待確認'}</small></div>`).join('')}</div>
 <details id=roadTable ${$('roadTable')?.open?'open':''}><summary>還需要完成哪些項目？</summary>${checks.map(([label,pass,,note],i)=>`<div class=roaditem><b>${label}</b><span>${pass?'已達標':note}</span><button onclick="jumpTo(${i})">${i?'核對':'修課清單'} →</button></div>`).join('')}</details>
-<small>五類都達標才顯示試算通過。輔系另計，認列狀態依你的紀錄，最終以校方審核為準。</small>`
+<small>四類都達標才顯示試算通過。輔系另計，認列狀態依你的紀錄，最終以校方審核為準。</small>`
 }
 function jumpTo(i){
 page(i?4:2)
-if(i===4)$('crossList').parentElement.open=true
-if(i>0&&i<4)$('logs').parentElement.open=true
-$(i===4?'crossList':i?'audit':'courses').scrollIntoView({block:'start'})
+if(i===3)$('crossList').parentElement.open=true
+if(i>0&&i<3)$('logs').parentElement.open=true
+$(i===3?'crossList':i?'audit':'courses').scrollIntoView({block:'start'})
 }
 
 function overview(){
@@ -356,7 +356,7 @@ const a=calc(false),future=calc(true).total,pct=total?+(a.total/total*100).toFix
 $('road').innerHTML=`<div class=row><h2>我能畢業了嗎？</h2><b class=verdict>${!total?'請先設定目標學分':a.total<total?'還差 '+(total-a.total)+' 學分':a.z?'尚缺零學分課程':'學分已滿，請確認系上門檻'}</b></div>
 <div class=roadline><b>主修學分　${a.total} / ${total||'—'}</b><b>${pct}%</b></div>
 <div class=track role=progressbar aria-label="主修學分" aria-valuenow="${a.total}" aria-valuemin="0" aria-valuemax="${total||1}"><i style="width:${pct}%"></i><i style="width:${100*(future-a.total)/(total||1)}%"></i></div>
-<small>${total?'在修全過後還差 '+(total-future)+' 學分 · 零學分待修 '+a.z+' 門。':''}通用版只試算自訂課程。電子系五類門檻請切換範本，兩版資料分開保留。</small><button onclick="toggleProfile()">切換至 113 電子系範本</button>`
+<small>${total?'在修全過後還差 '+(total-future)+' 學分 · 零學分待修 '+a.z+' 門。':''}通用版只試算自訂課程。電子系四類門檻請切換範本，兩版資料分開保留。</small><button onclick="toggleProfile()">切換至 113 電子系範本</button>`
 }
 page(0)
 
