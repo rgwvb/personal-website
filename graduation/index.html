@@ -46,13 +46,15 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 }
 @media print{#dock,#backups,#mode,#importBox{display:none!important}}
 </style>
-<header><nav><h1 style="font-size:clamp(15px,4.5vw,21px)">亞東學分管理系統</h1><button onclick="window.print()">列印 / PDF</button></nav></header>
+<header><nav><a class="brand" href="#mine" onclick="event.preventDefault();page(0);window.scrollTo({top:0,behavior:'smooth'})" aria-label="返回總覽"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 12L16 6l12 6-12 6-12-6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 15v7c4 4 10 4 14 0v-7M28 12v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><h1>亞東學分管理系統</h1><small>我的學業進度</small></span></a><div class="header-actions"><button class="header-import" onclick="page(3);$('importBox').scrollIntoView({block:'start',behavior:'smooth'})"><span aria-hidden="true">＋</span> 匯入資料</button><button class="print-button" onclick="window.print()">列印 / PDF</button></div></nav><div class="desktop-nav" aria-label="頁面導覽"><a href="#road" onclick="event.preventDefault();$('road').scrollIntoView({behavior:'smooth'})">總覽</a><a class="audit-nav" href="#audit" onclick="event.preventDefault();$('audit').scrollIntoView({behavior:'smooth'})">畢業門檻</a><a href="#courses" onclick="event.preventDefault();$('courses').scrollIntoView({behavior:'smooth'})">修課清單</a><a href="#minor" onclick="event.preventDefault();$('minor').scrollIntoView({behavior:'smooth'})">輔系進度</a><a href="#settings" onclick="event.preventDefault();$('settings').open=true;$('settings').scrollIntoView({behavior:'smooth'})">設定</a></div></header>
 <style>
 #audit{margin:18px 0;overflow-wrap:anywhere}#audit [hidden]{display:none}#audit details{border-top:1px solid #e1e8f2;margin-top:15px;padding-top:6px}#audit summary,#estimate{color:#2258a7;font-weight:650}
 #checks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}#checks>div{padding:14px;background:#f1f6fc;border-radius:14px}#checks strong,#audit small{display:block}#checks strong small{display:inline}#checks progress{width:100%;accent-color:#098575;height:10px}
 #audit .row{flex-wrap:wrap;padding:9px 0}#logs .row,#crossList .row{border-bottom:1px solid #edf1f6}#proofForm{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}#proofForm>*{min-width:0;max-width:100%}#proofName{flex:1 1 230px}
 @media(max-width:780px){#checks{grid-template-columns:1fr 1fr}body:not([data-page="4"]) #audit{display:none}#proofForm>*{width:100%}}
 </style><main><div class=row><div><h2 style="font-size:19px;margin:0" id=profile></h2><small>學生自製工具 · 非校方正式畢業審查</small></div><button id=mode onclick="switchMode()"></button></div>
+<section class=card id=road aria-label="畢業進度表"></section>
+<div class=grid><div class="card hero" id=hero></div><div class=card id=bars></div></div>
 <details class=card id=settings style="margin-top:14px"><summary>設定</summary></details><style>#batchImport{padding:14px;border:1px solid #d6e3f6;background:#f8fbff;border-radius:14px;margin:14px 0}#batchImport [hidden]{display:none!important}#batchImport h3{margin:0 0 4px}#batchDrop{padding:12px;border:2px dashed #acbfdc;background:white;border-radius:12px;margin:10px 0}#batchDrop.dragging{background:#dff7ee;border-color:#087861}#batchDrop label{font-weight:700;display:block;color:#2158a8}#batchFiles{display:block;width:100%;margin:6px 0}#batchStatus{font-weight:600;margin:8px 0}#batchProgress{width:100%;accent-color:#2158a8}#batchActions{display:flex;flex-wrap:wrap;gap:6px}#batchList{display:grid;gap:8px;margin:10px 0}.batchItem{padding:10px;border-radius:10px;border:1px solid #dbe4ef;background:white;display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start}.batchItem img{width:84px;height:72px;object-fit:contain;border:1px solid #e3e9f3;border-radius:6px}.batchItem b{overflow-wrap:anywhere}.batchItem pre{max-height:150px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere}.batchItem button{margin:6px 4px 0 0}.batchItem summary{display:block;min-height:0;margin-top:8px}.batchItem small{display:block}@media(max-width:580px){.batchItem{grid-template-columns:64px minmax(0,1fr)}.batchItem img{width:64px;height:64px}} .clearAll{color:#a62938;border-color:#e0a7af;background:#fff2f4;font-weight:700}.crossDirection{color:#087861;font-weight:600}#gradeTable input[data-col="6"]{min-width:180px}#gradeReview{border:1px solid #bccfe9;background:white;border-radius:12px;padding:12px;margin:12px 0}#gradeReview [hidden]{display:none!important}#gradeTableWrap{overflow:auto;max-height:580px;margin:10px 0}#gradeTable{border-collapse:collapse;width:100%;min-width:860px}#gradeTable th{position:sticky;top:0;background:#e8eef7;z-index:1;text-align:left;padding:8px 4px}#gradeTable td{border-bottom:1px solid #e4eaf1;padding:4px}#gradeTable input:not([type=checkbox]),#gradeTable select{width:100%;min-width:70px;padding:6px;font-size:14px;border-radius:6px}#gradeTable input[data-col="3"]{min-width:200px}#gradeTable input[data-col="2"]{min-width:110px}#gradeTable input[type=checkbox]{width:20px;min-height:20px}#gradeTable .bad{border:1px solid #dc7c69;background:#fff3ef}#gradeSources{display:flex;flex-wrap:wrap;gap:8px}#gradeSources a{display:block}#gradeSources img{width:100px;height:84px;object-fit:contain;border:1px solid #dae0ea}#gradeReviewStatus{margin:8px 0;color:#17477b;font-weight:600}</style><details class=card id=importBox style="margin-top:18px"><summary style="font-weight:bold;color:#235bc1">匯入資料（成績單 CSV／多張圖片／貼上）</summary>
 <p style="margin:10px 0">選擇 UTF-8 CSV、TSV，或從校務系統複製整張表貼到下方。只在此裝置處理，確認後合併至「我的紀錄」。</p>
 <input type=file id=upload accept=".csv,.tsv,.txt" aria-label="成績單檔案"> <button onclick="sample()">下載空白 CSV 範本</button>
@@ -86,8 +88,7 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 .roaditem{display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #e6edf6}
 @media(max-width:780px){body:not([data-page="0"]) #road{display:none}#road .row{display:block}#road .verdict{display:inline-block;margin-top:6px;font-size:14px}.steps{gap:4px;font-size:12px}.steps small{font-size:11px}.roaditem{grid-template-columns:1fr auto}.roaditem span{grid-row:2;grid-column:1/-1}.roadline button{font-size:12px;padding:4px}.roadline{font-size:14px}}
 </style>
-<section class=card id=road aria-label="畢業進度表"></section>
-<div class=grid><div class="card hero" id=hero></div><div class=card id=bars></div></div>
+
 <style>
 #socialImport{border:1px solid #d6e3f6;background:#f8fbff;border-radius:16px;padding:16px;margin:16px 0}
 #socialImport h3,#socialImport h4{margin:0 0 5px}#socialDrop{margin:12px 0;padding:12px;border:2px dashed #acbfdc;border-radius:12px;background:white}#socialDrop label{display:block;font-weight:700;color:#2158a8}#socialDrop input{width:100%;margin:6px 0}#socialDrop.dragging{border-color:#117e67;background:#dff7ee}#socialPreview{max-width:100%;max-height:300px;object-fit:contain;background:white;border-radius:8px;border:1px solid #dbe4ef}
@@ -136,7 +137,155 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 <div id=tools><div class=row><select id=term aria-label="篩選學期" onchange="draw()"></select><select id=cat aria-label="篩選類別" onchange="draw()"></select><select id=filter aria-label="篩選狀態" onchange="draw()"></select><input id=search placeholder="搜尋課名或課號" oninput="draw()"></div>
 <details id=more><summary>＋ 新增通識、專業選修或輔系課程</summary><form id=entry><input id=titleBox placeholder="課程名稱" required maxlength=60><select id=kind aria-label="課程分類"></select><select id=season aria-label="學期"></select><input id=pts aria-label="學分" type=number min=1 max=12 value=2 required style="width:75px"><select id=state aria-label="課程狀態"></select><button class=btn>加入清單</button></form><small>同名課先更新原紀錄，避免重複計入。上下學期分開的必修課已預載。</small></details></div>
 <div id=notice></div><div id=list></div></div>
-<div class=card id=scope><b>檢核範圍</b><p>通識 28、專業必修 58、專業選修至少 42 學分。核心四類各一門，博雅至少兩類共 8 學分。各類超修不互抵。零學分課另列。</p><p>本頁依 <a href="https://en.aeust.edu.tw/var/file/47/1047/img/909854282.pdf" target="_blank" rel="noopener">113 學年度課程計畫總表</a> 試算。抵免、跨系選修、重修及其他畢業條件請依學校審核。</p></div><footer id=foot>示範和個人紀錄分開保存在本機瀏覽器，不會讀取學校帳號。</footer></main><div id=dock role=navigation aria-label="學分功能"></div>
+<div class=card id=scope><b>檢核範圍</b><p>通識 28、專業必修 58、專業選修至少 42 學分。核心四類各一門，博雅至少兩類共 8 學分。各類超修不互抵。零學分課另列。</p><p>本頁依 <a href="https://en.aeust.edu.tw/var/file/47/1047/img/909854282.pdf" target="_blank" rel="noopener">113 學年度課程計畫總表</a> 試算。抵免、跨系選修、重修及其他畢業條件請依學校審核。</p></div><footer id=foot>示範和個人紀錄分開保存在本機瀏覽器，不會讀取學校帳號。</footer></main><style id="dashboard-visual-refresh">
+:root{color-scheme:light;--ink:#172b45;--subtle:#60748a;--line:#dce5ef;--panel:#fff;--accent:#225dc2}
+body{background:#f1f5fa;color:var(--ink);font-family:Inter,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--c:#225dc2;--dark:#142e53;--light:#eaf1ff;line-height:1.65}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:20;background:#fffffffa;border-bottom:1px solid #dce5ef;box-shadow:0 2px 12px #142e5308}
+header nav,main,.desktop-nav{width:min(1200px,calc(100% - 64px));margin-inline:auto}
+header nav{padding:16px 0;gap:20px;flex-wrap:nowrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;color:var(--ink);text-decoration:none}
+.brand-mark{display:grid;place-items:center;flex:none;width:44px;height:44px;background:#173b6e;border-radius:13px;box-shadow:0 4px 10px #173b6e20;color:#fff}
+.brand-mark svg{width:30px;height:30px}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:.01em;line-height:1.4}
+.brand small{display:block;font-size:11px;font-weight:500;color:#6d8097;letter-spacing:.05em}
+.header-actions{display:flex;align-items:center;gap:8px;flex:none}
+.header-import{background:#225dc2;color:#fff;border-color:#225dc2;box-shadow:0 3px 9px #225dc220}
+.header-import:hover{background:#174ba5}
+.desktop-nav{display:flex;gap:28px;align-items:center;border-top:1px solid #edf1f6;padding:0}
+.desktop-nav a{color:#526981;text-decoration:none;padding:11px 2px;font-size:13px;font-weight:650;border-bottom:2px solid transparent;white-space:nowrap}
+.desktop-nav a:first-child{color:#225dc2;border-color:#225dc2}
+.desktop-nav a:hover{color:#225dc2;border-color:#a6c3ef}
+body:has(#audit[hidden]) .audit-nav{display:none}
+main{padding:30px 0 44px}
+main>.row:first-child{margin:0 0 24px;gap:16px}
+#profile{font-size:clamp(23px,3vw,30px)!important;font-weight:800;letter-spacing:-.035em;color:#152d4a}
+#mode{background:#fff;color:#315987;border-color:#d9e4f0;box-shadow:0 1px 4px #182c4809;font-weight:600}
+.card{border:1px solid var(--line);border-radius:17px;padding:24px;box-shadow:0 3px 12px #1b395a07;margin-bottom:16px}
+.card h2{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:0 0 13px}
+.card>.row h2{margin:0}
+small,.muted,footer{color:var(--subtle)}
+section,main>.card,#batchImport,#socialImport,#crossList,#logs,#list article{scroll-margin-top:144px}
+button,input,select,textarea{border:1px solid #d5e0ec;border-radius:9px;background:#fff}
+button{font-size:13px;transition:background .15s,border-color .15s,box-shadow .15s;min-height:38px}
+button:hover{background:#f1f6fc;border-color:#b7cce6;box-shadow:none}
+button.btn{background:var(--c);border-color:var(--c);color:white}
+button.btn:hover{background:#174ba5}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #8bb4f7;outline-offset:2px}
+summary{font-size:14px;font-weight:700;color:#315a88;gap:10px;justify-content:space-between;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";font-size:20px;font-weight:400;color:#7187a0;flex:none}
+details[open]>summary::after{content:"−"}
+#settings,#importBox{padding:12px 22px;margin-top:12px!important}
+#settings[open],#importBox[open]{padding-bottom:22px}
+#road{margin-top:0;background:linear-gradient(125deg,#fff 42%,#f4f8ff);border-color:#d5e2f2;padding:28px 30px}
+#road h2{font-size:clamp(25px,3.4vw,34px);line-height:1.3;letter-spacing:-.04em;margin:5px 0 0}
+#road>.row>div>small{font-size:12px;font-weight:650;color:#607a96}
+#road .verdict{border:1px solid #f1dbb3;background:#fff6e5;color:#925517;border-radius:9px;font-size:13px;padding:9px 13px;max-width:100%}
+#road .verdict.yes{border-color:#b9e7d6;background:#e3f6ee;color:#087257}
+.roadline{margin:22px 0 9px;gap:12px}
+.roadline>b:first-child{font-size:15px;font-weight:700}
+.roadline>b:last-child{font-size:26px;color:#225dc2;font-variant-numeric:tabular-nums}
+.track{height:19px;border-radius:30px;background:#e4edf8;box-shadow:inset 0 1px 2px #173b6e0a}
+.track i:first-child,.bar i{background:linear-gradient(90deg,#255bb9,#3c7de0)}
+.track i+i,.bar em{background:#74d6c3}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 18px;text-align:left}
+.steps>div{background:#fff;border:1px solid #e0e7f1;border-radius:12px;padding:12px;min-width:0}
+.steps>div i{height:5px;margin-bottom:9px;background:#c8d6e6}
+.steps>div b{font-size:13px;display:block;line-height:1.5}
+.steps>div small{font-size:12px;margin-top:4px}
+.steps .passed{background:#f0fbf6;border-color:#d3eee2}
+.steps .wait{background:#fff9ef;border-color:#f3e6ce}
+.steps .passed i{background:#15977b}.steps .wait i{background:#e8ab49}
+#road details{border-top:1px solid #e0e9f3;margin:4px 0 12px}
+#road>button{background:#eaf2ff;color:#2059b4;border-color:#d4e3fc}
+#road>button+small{margin-top:8px}
+.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;margin:0}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 100% 0,#4b75a96b,transparent 55%),linear-gradient(135deg,#192e4c,#183c70);box-shadow:0 5px 16px #14335a20;border:0;color:#fff}
+.hero h2{color:#c2d9f9;font-size:13px;font-weight:600;letter-spacing:.04em}
+.hero .big{font-size:clamp(40px,5vw,57px);letter-spacing:-.055em;line-height:1.15}
+.hero .big span{font-weight:500;color:#c2d9f9;letter-spacing:-.025em}
+.hero .circle{width:122px;height:122px}
+.hero .circle b{width:100px;line-height:100px;background:#1d3f69;font-size:25px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.hero .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 14px}
+.hero .stats div{padding:11px 9px;border-radius:10px;background:#ffffff0c;border:1px solid #ffffff15}
+.hero .stats b{color:white;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.hero small{color:#c5d7ef}
+#msg{padding-top:12px;border-top:1px solid #ffffff23;color:#cadbf2;font-size:12px}
+#bars>.row:first-child{margin-bottom:18px}
+#bars>.row:not(:first-child){font-size:13px}
+#bars .bar{height:10px;margin:7px 0 13px;background:#e7eef7}
+#bars .bar:last-child{margin-bottom:0}
+.tag{background:#eaf1fc;color:#315c94;border-radius:7px;font-size:12px;font-weight:650}
+#audit{margin:16px 0}
+#checks{gap:12px;margin:18px 0}
+#checks>div{border:1px solid #e1e9f3;background:#f6f9fe;border-radius:12px;padding:15px}
+#checks strong{font-size:23px;color:#244b78;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+#checks progress,.socialRows progress{accent-color:#15977b}
+#audit details{border-color:#e4eaf2}
+#batchImport,#socialImport{background:#f6f9fd;border-color:#d9e5f4;border-radius:13px;padding:18px}
+#batchDrop,#socialDrop{background:#fff;border:1.5px dashed #9eb6d8;border-radius:11px;padding:18px;text-align:center}
+#batchDrop input,#socialDrop input{margin:9px 0}
+input[type=file]::file-selector-button{background:#eaf1ff;color:#2255a5;border:0;padding:8px 12px;margin-right:9px;border-radius:7px;font-weight:700;cursor:pointer}
+.batchItem,#socialReview,#gradeReview{border-color:#dbe5f1;border-radius:11px}
+.batchItem{padding:13px;box-shadow:0 1px 5px #2d476208}
+#gradeTable th{background:#e9f0fa;color:#284879}
+#gradeTable tbody tr:nth-child(even){background:#f8fafd}
+#tools .row{gap:9px}
+#tools .row #search{flex:1;min-width:140px}
+#list{margin-top:12px}
+#list article,#minor article{border-color:#e4eaf3;padding:13px 0}
+#list article:hover,#minor article:hover{background:#f8fbff}
+#list article>div b{font-size:14px}
+article select{border-radius:8px;background:#f7f9fc}
+article select.s2{background:#e1f5eb;color:#086648;border-color:#c8eadb}
+article select.s1{background:#e7f0ff;color:#244e93;border-color:#cfdef7}
+article select.s3{background:#fff0f1;color:#a63540;border-color:#f2d7dc}
+.clearAll,button.clearAll{background:#fff1f2;border-color:#efcbd0;color:#b1283d}
+button.clearAll:hover{background:#ffe6ea;border-color:#e9a1ad}
+#scope{background:#eaf0f8;box-shadow:none;color:#4f627b}
+#scope b{display:block;color:#314c6d;margin-bottom:5px}
+#scope p{font-size:12px}
+footer{font-size:12px;padding:8px 0}
+@media screen and (max-width:780px){
+header nav,main{width:100%;padding-inline:16px}
+header nav{padding-block:11px;gap:8px}
+.brand{gap:8px}.brand-mark{width:37px;height:37px;border-radius:10px}.brand-mark svg{width:25px;height:25px}
+.brand h1{font-size:15px}.brand small{font-size:10px}
+.header-actions{gap:5px}.header-actions button{font-size:12px;padding:8px 9px;min-height:37px}
+.print-button{display:none}
+.desktop-nav{display:none}
+main{padding-top:20px}
+main>.row:first-child{display:flex;margin:0 0 17px;gap:9px}
+#profile{font-size:23px!important}
+#mode{width:auto;max-width:100%;padding:6px 10px;font-size:12px}
+.card{padding:17px;border-radius:15px;margin-bottom:12px}
+#road{padding:19px}
+#road h2{font-size:28px}
+.roadline{margin-top:17px}
+.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.steps>div{padding:10px}
+.grid{grid-template-columns:minmax(0,1fr);gap:0}
+.hero .stats{gap:7px}
+.hero .stats div{padding:9px 7px}
+.hero .stats b{font-size:17px}
+#hero .big{font-size:42px}
+#settings,#importBox{padding:10px 16px}
+#checks{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#checks>div{padding:12px}
+#batchImport,#socialImport{padding:13px}
+#batchDrop,#socialDrop{padding:11px}
+#dock{z-index:25;background:#fffffff8;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #dce6f2;box-shadow:0 -5px 20px #112e5910}
+#dock button{border-radius:11px;padding:7px 3px;gap:4px;min-height:53px;font-size:11px}
+#dock svg{width:21px;height:21px}
+#dock button.active{background:#e7effe;color:#225dc2;font-weight:750}
+section,main>.card,#batchImport,#socialImport,#crossList,#logs,#list article{scroll-margin-top:81px}
+#tools .row #search{min-width:0}
+}
+@media(max-width:360px){.brand h1{font-size:13px}.brand small{font-size:9px}.header-import{padding-inline:6px}.card{padding:14px}#road{padding:15px}}
+@media print{header,#dock{display:none!important}body{background:white}main{width:100%;padding:0}.card{box-shadow:none;break-inside:avoid}#road,.hero,.steps>div,.track,.bar{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style><div id=dock role=navigation aria-label="學分功能"></div>
 <script>
 const $=id=>document.getElementById(id),terms='一上 一下 二上 二下 三上 三下 四上 四下'.split(' '),cats=['基礎通識','核心通識','博雅通識','專業必修','專業選修','零學分課','輔系'],statusList=['未修','修習中','已通過','未通過','預排'],areas=['知識創新','公民素養','歷史文化','經典閱讀','科學與社會','哲學與道德思考','文學與藝術','生涯發展','專業選修','輔系必修','輔系選修','輔系待確認'],req=[12,8,8,58,42],esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
