@@ -53,13 +53,22 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 #audit .row{flex-wrap:wrap;padding:9px 0}#logs .row,#crossList .row{border-bottom:1px solid #edf1f6}#proofForm{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}#proofForm>*{min-width:0;max-width:100%}#proofName{flex:1 1 230px}
 @media(max-width:780px){#checks{grid-template-columns:1fr 1fr}body:not([data-page="4"]) #audit{display:none}#proofForm>*{width:100%}}
 </style><main><div class=row><div><h2 style="font-size:19px;margin:0" id=profile></h2><small>學生自製工具 · 非校方正式畢業審查</small></div><button id=mode onclick="switchMode()"></button></div>
-<details class=card id=settings style="margin-top:14px"><summary>設定</summary></details><details class=card id=importBox style="margin-top:18px"><summary style="font-weight:bold;color:#235bc1">匯入成績單（CSV 或貼上）</summary>
+<details class=card id=settings style="margin-top:14px"><summary>設定</summary></details><style>#batchImport{padding:14px;border:1px solid #d6e3f6;background:#f8fbff;border-radius:14px;margin:14px 0}#batchImport [hidden]{display:none!important}#batchImport h3{margin:0 0 4px}#batchDrop{padding:12px;border:2px dashed #acbfdc;background:white;border-radius:12px;margin:10px 0}#batchDrop.dragging{background:#dff7ee;border-color:#087861}#batchDrop label{font-weight:700;display:block;color:#2158a8}#batchFiles{display:block;width:100%;margin:6px 0}#batchStatus{font-weight:600;margin:8px 0}#batchProgress{width:100%;accent-color:#2158a8}#batchActions{display:flex;flex-wrap:wrap;gap:6px}#batchList{display:grid;gap:8px;margin:10px 0}.batchItem{padding:10px;border-radius:10px;border:1px solid #dbe4ef;background:white;display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start}.batchItem img{width:84px;height:72px;object-fit:contain;border:1px solid #e3e9f3;border-radius:6px}.batchItem b{overflow-wrap:anywhere}.batchItem pre{max-height:150px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere}.batchItem button{margin:6px 4px 0 0}.batchItem summary{display:block;min-height:0;margin-top:8px}.batchItem small{display:block}@media(max-width:580px){.batchItem{grid-template-columns:64px minmax(0,1fr)}.batchItem img{width:64px;height:64px}}</style><details class=card id=importBox style="margin-top:18px"><summary style="font-weight:bold;color:#235bc1">匯入資料（成績單 CSV／多張圖片／貼上）</summary>
 <p style="margin:10px 0">選擇 UTF-8 CSV、TSV，或從校務系統複製整張表貼到下方。只在此裝置處理，確認後合併至「我的紀錄」。</p>
 <input type=file id=upload accept=".csv,.tsv,.txt" aria-label="成績單檔案"> <button onclick="sample()">下載空白 CSV 範本</button>
 <textarea style="width:100%;height:82px;padding:10px;border-radius:10px;border:1px solid #c5d3ea;margin:12px 0;font:inherit" id=raw aria-label="貼上成績單" placeholder="學期,類別,課號,課程名稱,學分,學期成績&#10;1131,專業必修,1ET1003,微積分,3,70"></textarea>
 <small>支援 1131 至 1162。校務表格取最後一欄成績，60 分起或「通過」視為已通過。核心與博雅課名請保留領域。支援 Markdown 表格。學期成績為 -- 時，1151 及以前暫列修習中，1152 起列預排，可手動調整。輔系請將選修別改為「輔系必修」或「輔系選修」，1IM1065 已預設另計。</small>
 <div style="margin-top:10px"><button class=btn onclick="previewData()">預覽匯入</button> <button onclick="cancelImport()">清除預覽</button> <button id=undo hidden onclick="undoImport()">復原上次匯入</button></div>
-<div id=backups><button onclick="backupFile()">備份目前紀錄</button><button onclick="$('restore').click()">還原個人紀錄</button><input type=file id=restore accept=".json" hidden onchange="restoreFile(this)"><small>跨裝置請先切到「我的紀錄」下載 JSON，再到新裝置還原。備份含成績及認列附件，請自行保管。</small></div><div id=report role=status></div><div id=sheet style="overflow:auto;max-height:310px"></div><button class=btn hidden id=apply onclick="commit()">確認合併至我的紀錄</button>
+<div id=batchImport>
+<h3>批次圖片匯入</h3>
+<small>一次選取、拖曳或貼上多張校務系統截圖（每張 15 MB 以下，每批最多 20 張）。辨識完成後逐張確認，再更新資料。</small>
+<div id=batchDrop><label for=batchFiles>選擇多張截圖</label><input id=batchFiles type=file multiple accept="image/png,image/jpeg,image/webp" aria-label="選擇多張校務截圖"><small>支援 PNG、JPG、WebP。分頁截圖可分次加入，同一批共用 OCR 模型。</small></div>
+<div id=batchStatus role=status aria-live=polite></div>
+<progress id=batchProgress hidden value=0 max=1 aria-label="批次辨識進度"></progress>
+<div id=batchActions hidden><button type=button id=batchSocial>合併社會實踐欄位</button> <button type=button id=batchGrades>加入可辨識的成績列</button> <button type=button id=batchRetry>重試未辨識圖片</button> <button type=button id=batchClear>清空批次</button></div>
+<div id=batchList></div>
+<small>社會實踐採確認後的最新資料。成績列會交由既有成績單預覽核對。其他證明截圖僅分類及擷取文字，須手動認列。</small>
+</div><div id=backups><button onclick="backupFile()">備份目前紀錄</button><button onclick="$('restore').click()">還原個人紀錄</button><input type=file id=restore accept=".json" hidden onchange="restoreFile(this)"><small>跨裝置請先切到「我的紀錄」下載 JSON，再到新裝置還原。備份含成績及認列附件，請自行保管。</small></div><div id=report role=status></div><div id=sheet style="overflow:auto;max-height:310px"></div><button class=btn hidden id=apply onclick="commit()">確認合併至我的紀錄</button>
 </details>
 <style>
 #road{margin-top:18px;background:linear-gradient(118deg,#fff 60%,#f0f6ff);border:1px solid #d6e3f6}
@@ -86,7 +95,7 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 <small>僅計入已認列紀錄或你確認的校務系統截圖結果。</small><div id=socialImport>
 <div class=row><div><h3>社會實踐截圖匯入</h3><small>上傳校務系統「社會實踐能力畢業門檻修習情形」截圖，自動分類後確認儲存。</small></div><span class=tag id=socialBadge>尚未匯入</span></div>
 <div id=socialSaved></div>
-<div id=socialDrop><label for=socialFile>選擇截圖（PNG、JPG、WebP）</label><input type=file id=socialFile accept="image/png,image/jpeg,image/webp"><small>也可拖曳圖片或在此頁按 Ctrl + V 貼上截圖。影像辨識在瀏覽器內進行，第一次會下載 OCR 模型。</small></div>
+<div id=socialDrop><label for=socialFile>選擇一張或多張截圖（PNG、JPG、WebP）</label><input type=file id=socialFile multiple accept="image/png,image/jpeg,image/webp"><small>圖片會加入批次匯入，可逐張核對。也可拖曳或按 Ctrl + V 貼上。影像辨識在瀏覽器內進行，第一次會下載 OCR 模型。</small></div>
 <img id=socialPreview hidden alt="待辨識截圖">
 <div id=socialMsg role=status aria-live=polite></div><progress id=socialOcrProgress hidden value=0 max=1 aria-label="圖片辨識進度"></progress>
 <form id=socialReview hidden>
@@ -103,7 +112,7 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 <button class=btn type=submit>確認並更新畢業進度</button> <button type=button onclick="resetSocialImport()">取消匯入</button>
 <details><summary>檢視 OCR 辨識文字</summary><pre id=socialRaw></pre></details>
 </form>
-<button id=socialManual type=button onclick="editSocial()">手動輸入截圖資料</button>
+<button type=button onclick="page(3);$('batchImport').scrollIntoView({block:'start'})">返回批次圖片</button> <button id=socialManual type=button onclick="editSocial()">手動輸入截圖資料</button>
 <small>重複匯入時以最新確認的校務資料覆蓋上一份，時數不重複加總。原有手動紀錄會保留。</small>
 </div>
 <details><summary>跨領域課程對照</summary><small>僅採計已通過且經認列的課程。跨系選修與微學分合計至少 4 學分，不重複增加主修總學分。輔系課程預設不採計。</small><div id=crossList></div></details>
@@ -456,7 +465,7 @@ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g
 }
 let socialJob=0,socialImageURL='',ocrScript
 function resetSocialImport(){
-socialJob++;$('socialFile').value='';$('socialPreview').hidden=true;$('socialReview').hidden=true;$('socialOcrProgress').hidden=true;$('socialMsg').textContent='';$('socialRaw').textContent=''
+batchReview=[];socialJob++;$('socialFile').value='';$('socialPreview').hidden=true;$('socialReview').hidden=true;$('socialOcrProgress').hidden=true;$('socialMsg').textContent='';$('socialRaw').textContent=''
 if(socialImageURL){URL.revokeObjectURL(socialImageURL);socialImageURL=''}
 }
 function setSocialForm(s={}){
@@ -499,20 +508,11 @@ script.onload=()=>{clearTimeout(timeout);window.Tesseract?resolve(window.Tessera
 script.onerror=()=>{clearTimeout(timeout);script.remove();reject(Error('OCR 下載失敗'))};document.head.append(script)
 }).catch(e=>{ocrScript=null;throw e});return ocrScript
 }
-async function recognizeSocial(file){
-if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>15000000){$('socialMsg').textContent='請選擇 15 MB 以下的 PNG、JPG 或 WebP 截圖。';return}
-if(demo)switchMode()
-resetSocialImport();let job=++socialJob,startKey=key(),still=()=>job===socialJob&&key()===startKey
-socialImageURL=URL.createObjectURL(file);const img=$('socialPreview');img.src=socialImageURL;img.hidden=false;$('socialMsg').textContent='正在載入文字辨識模型…';$('socialOcrProgress').hidden=false;$('socialOcrProgress').value=0
-let worker,draft={},raw=[]
-function status(msg,p){if(still()){$('socialMsg').textContent=msg;if(Number.isFinite(p))$('socialOcrProgress').value=Math.max(0,Math.min(1,p))}}
-try{
-await img.decode();if(!still())return
-let canvas=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
-let T=await loadOcr();if(!still())return
-worker=await T.createWorker(['chi_tra','eng'],1,{logger:m=>{if(m.status==='recognizing text')status('文字辨識中…',m.progress*.8);else if(m.status)status('準備辨識模型…',m.progress*.2)}})
-if(!still())return
-let geom=tableGeometry(canvas)
+async function scanBatchImage(item,worker,still,status){
+let draft={},raw=[]
+const img=new Image();img.src=item.url;await img.decode();if(!still())return null
+let canvas=document.createElement('canvas'),scale=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
+let geom=tableGeometry(canvas),whole=''
 if(geom){
 status('已找到社會實踐表格，正辨識各欄位…',.25)
 await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789/.'})
@@ -522,21 +522,127 @@ await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''
 for(let [k,box] of [['reflection',geom.cells[3]],['official',geom.status]]){if(!still())return;let {data}=await worker.recognize(cropSocial(canvas,box));raw.push(k+': '+data.text);let v=cellStatus(data.text,k);if(v)draft[k]=v}
 }
 if(Object.keys(draft).length<6&&still()){
-await worker.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''})
-let {data}=await worker.recognize(canvas);raw.push(data.text);if(geom||/社\s*會\s*實\s*踐|志\s*工\s*服\s*務|新\s*生\s*定\s*向/.test(data.text))draft={...parseSocialText(data.text),...draft}
+await worker.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:''})
+let {data}=await worker.recognize(canvas);raw.push(data.text);whole=data.text;if(geom||/社\s*會\s*實\s*踐|志\s*工\s*服\s*務|新\s*生\s*定\s*向/.test(data.text))draft={...parseSocialText(data.text),...draft}
 }
-if(!still())return
-setSocialForm(draft);$('socialRaw').textContent=raw.join('\n');status(Object.keys(draft).length===6?'已辨識六項資料，請核對後儲存。':'部分欄位未能確定，請核對原圖補齊。',1)
-}catch(e){if(still()){setSocialForm(draft);$('socialRaw').textContent=raw.join('\n');status('圖片辨識未完成，可能是模型下載或圖片格式問題。可對照截圖手動確認資料。',0)}}finally{if(worker)try{await worker.terminate()}catch{}if(still())$('socialOcrProgress').hidden=true}
+
+const compact=whole.replace(/\s+/g,'')
+let type=/學期成績|課程名稱|科目代碼|選修別|成績單/.test(compact)&&!/社會實踐|志工服務|新生定向|社會接軌/.test(compact)?'成績單':(!custom&&((geom&&Object.keys(draft).length>=4)||/社會實踐|志工服務|新生定向|社會接軌/.test(compact)))?'社會實踐':/跨領域|微學分/.test(compact)?'跨領域紀錄':/證照|技術士|獎狀|競賽|專業技術/.test(compact)?'專業技術證明':'其他／待分類'
+let grades=type==='成績單'?ocrGradeRows(whole):[]
+return {type,draft:type==='社會實踐'?draft:{},grades,raw:raw.join('\n')}
 }
-$('socialFile').onchange=e=>recognizeSocial(e.target.files[0])
-$('socialDrop').ondragover=e=>{e.preventDefault();$('socialDrop').classList.add('dragging')}
-$('socialDrop').ondragleave=()=>$('socialDrop').classList.remove('dragging')
-$('socialDrop').ondrop=e=>{e.preventDefault();$('socialDrop').classList.remove('dragging');recognizeSocial(e.dataTransfer.files[0])}
-document.addEventListener('paste',e=>{if(custom)return;let f=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'))?.getAsFile();if(f){e.preventDefault();page(4);recognizeSocial(f)}})
+function ocrGradeRows(raw){
+const cats='專業必修|專業選修|基礎通識|核心通識必修|核心通識|博雅通識|輔系必修|輔系選修'
+const out=[],grade='(?:[0-9]{1,3}(?:\\.[0-9]+)?|--|通過|及格|未通過|不及格|修習中|預排)'
+for(let line of raw.normalize('NFKC').split(/\r?\n/)){
+line=line.trim().replace(/(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g,'').replace(/\s+/g,' ')
+let m=line.match(new RegExp('^(?:\\d{1,3} )?(\\d{3}[12]) ('+cats+') ([A-Za-z0-9]{5,14}) (.+)$'))
+if(!m)continue
+let tail=m[4],x=tail.match(new RegExp('^(?:[1-4] )?(.+?) (\\d{1,2}) ('+grade+') ('+grade+')$'))
+if(!x)x=tail.match(new RegExp('^(.+?) (\\d{1,2}) ('+grade+')$'))
+if(!x)continue
+let course=x[1],credit=+x[2],final=x[x.length-1]
+if(!/[\u4e00-\u9fff]/.test(course)||credit>12||(/^[0-9]/.test(final)&&+final>100)||+m[1].slice(0,3)<yr||+m[1].slice(0,3)>=yr+4)continue
+out.push([m[1],m[2],m[3],course,String(credit),final])
+}
+return out
+}
+let batch=[],batchRun=0,batchBusy=false,batchReview=[]
+function openBatch(){page(3);$('importBox').open=true;$('batchImport').scrollIntoView({block:'nearest'})}
+function renderBatch(){
+$('batchActions').hidden=!batch.length
+$('batchSocial').disabled=batchBusy||!batch.some(x=>x.type==='社會實踐')
+$('batchGrades').disabled=batchBusy||!batch.some(x=>x.grades?.length)
+$('batchRetry').disabled=batchBusy||!batch.some(x=>x.state==='error')
+$('batchList').innerHTML=batch.map((x,i)=>`<article class=batchItem><img src="${x.url}" alt="第 ${i+1} 張截圖"><div><b>${esc(x.name)}</b><small>${x.state==='queued'?'等待辨識':x.state==='running'?'辨識中…':x.state==='error'?'辨識失敗，可重試':esc(x.type||'待確認')+(x.saved?' · 已確認':'')}</small>
+${x.type==='社會實踐'?'<small>已辨識 '+Object.keys(x.draft).length+' / 6 欄</small><button data-social="'+i+'">核對社會實踐</button>':x.type==='成績單'?'<small>擷取 '+x.grades.length+' 筆候選課程（需校對；無法整理時可查看辨識文字）</small>':x.type?'<small>請依辨識文字手動確認用途。</small>':''}
+${x.raw?'<details><summary>查看辨識文字</summary><pre>'+esc(x.raw)+'</pre></details>':''}
+<button type=button data-remove="${i}" ${batchBusy?'disabled':''}>移除</button></div></article>`).join('')
+}
+async function addBatchFiles(files){
+if(demo)switchMode()
+openBatch()
+let images=[...files].filter(f=>/^image\/(png|jpeg|webp)$/.test(f.type)&&f.size<=15000000)
+let n=0
+for(let f of images){if(batch.length>=20)break
+// Match binary bytes for duplicate selections, including files renamed between selections.
+let digest=await crypto.subtle.digest('SHA-256',await f.arrayBuffer()),id=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')
+if(batch.some(x=>x.id===id))continue
+batch.push({id,name:f.name,url:URL.createObjectURL(f),state:'queued'});n++}
+$('batchFiles').value='';$('socialFile').value=''
+renderBatch()
+if(!n&&!batchBusy)$('batchStatus').textContent='沒有新增圖片：相同圖片已略過，或格式／張數超出限制。'
+if(n)runBatch()
+}
+async function runBatch(){
+if(batchBusy)return
+batchBusy=true;let run=++batchRun,start=key(),still=()=>run===batchRun&&key()===start,worker,current=0
+$('batchProgress').hidden=false;renderBatch()
+const status=(msg,p)=>{if(still()){$('batchStatus').textContent='第 '+(current+1)+' / '+batch.length+' 張 · '+msg;$('batchProgress').max=batch.length||1;$('batchProgress').value=current+(Number.isFinite(p)?Math.min(.99,p):0)}}
+try{
+status('正在載入 OCR 模型…',0)
+let T=await loadOcr();if(!still())return
+worker=await T.createWorker(['chi_tra','eng'],1,{logger:m=>{if(m.status==='recognizing text')status('文字辨識中…',m.progress*.8);else if(m.status)status('準備辨識模型…',m.progress*.2)}})
+while(still()){
+let i=batch.findIndex(x=>x.state==='queued');if(i<0)break
+current=i;let item=batch[i];item.state='running';renderBatch()
+try{let result=await scanBatchImage(item,worker,still,status);if(!still())return;Object.assign(item,result,{state:'done'})}
+catch{item.state='error'}
+renderBatch()
+}
+}catch{if(still())batch.filter(x=>x.state==='queued'||x.state==='running').forEach(x=>x.state='error')}
+finally{if(worker)try{await worker.terminate()}catch{}if(run===batchRun){batch.filter(x=>x.state==='running').forEach(x=>x.state='error');batchBusy=false;$('batchProgress').hidden=true;renderBatch();$('batchStatus').textContent='已辨識 '+batch.filter(x=>x.state==='done').length+' / '+batch.length+' 張。請核對分類及數值。';if(key()===start&&batch.some(x=>x.state==='queued'))runBatch()}}
+}
+function combineSocial(items){
+let values={},conflicts=[]
+for(let k of Object.keys(socialIds)){
+let v=[...new Set(items.map(x=>x.draft[k]).filter(v=>v!==undefined&&v!==''))]
+if(v.length===1)values[k]=v[0];else if(v.length>1)conflicts.push(k)
+}
+return {values,conflicts}
+}
+function reviewBatchSocial(items){
+if(custom||!items.length)return
+resetSocialImport();batchReview=items.map(x=>x.id)
+let {values,conflicts}=combineSocial(items)
+page(4);setSocialForm(values);$('socialRaw').textContent=items.map(x=>x.name+'\n'+x.raw).join('\n\n')
+if(items.length===1){$('socialPreview').src=items[0].url;$('socialPreview').hidden=false}
+$('socialMsg').textContent=conflicts.length?'截圖中有 '+conflicts.length+' 欄數值不一致，請對照原圖確認。':'已整理 '+items.length+' 張社會實踐截圖；請核對後儲存。'
+$('socialImport').scrollIntoView({block:'start'})
+}
+function appendBatchGrades(){
+let raw=$('raw').value.trim(),rows
+try{rows=raw?parse(raw):[['學期','選修別','課號','課程名稱','學分','學期成績']]}catch{return $('batchStatus').textContent='目前貼上的成績表格式有誤，請先修正。'}
+let has=new Map()
+for(let a of rows){if(a.length>=6&&/^\d{4}$/.test(a[0]))has.set(a[0]+'|'+a[2].toUpperCase(),a)}
+let n=0,conflict=0
+let candidates=batch.flatMap(x=>x.grades||[])
+let grouped=new Map()
+for(let a of candidates){let k=a[0]+'|'+a[2].toUpperCase();if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(a)}
+for(let [k,vals] of grouped){
+let distinct=[...new Set(vals.map(a=>JSON.stringify(a)))];if(distinct.length>1){conflict++;continue}if(has.has(k)){conflict++;continue}
+rows.push(vals[0]);has.set(k,vals[0]);n++
+}
+$('raw').value=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','')+'"').join(',')).join('\n')
+previewData();$('batchStatus').textContent='新增 '+n+' 筆 OCR 候選課程；略過 '+conflict+' 筆重複或衝突。請逐筆核對成績預覽，再確認合併。'
+$('raw').scrollIntoView({block:'center'})
+}
+$('batchFiles').onchange=e=>addBatchFiles([...e.target.files])
+$('socialFile').onchange=e=>addBatchFiles([...e.target.files])
+for(let id of ['batchDrop','socialDrop']){
+$(id).ondragover=e=>{e.preventDefault();$(id).classList.add('dragging')}
+$(id).ondragleave=()=>$(id).classList.remove('dragging')
+$(id).ondrop=e=>{e.preventDefault();$(id).classList.remove('dragging');addBatchFiles([...e.dataTransfer.files])}
+}
+document.addEventListener('paste',e=>{let files=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);if(files.length){e.preventDefault();addBatchFiles(files)}})
+$('batchList').onclick=e=>{let s=e.target.dataset.social,r=e.target.dataset.remove;if(s!=null)reviewBatchSocial([batch[+s]]);if(r!=null&&!batchBusy){let [x]=batch.splice(+r,1);URL.revokeObjectURL(x.url);renderBatch()}}
+$('batchSocial').onclick=()=>reviewBatchSocial(batch.filter(x=>x.type==='社會實踐'))
+$('batchGrades').onclick=appendBatchGrades
+$('batchRetry').onclick=()=>{batch.filter(x=>x.state==='error').forEach(x=>x.state='queued');runBatch()}
+$('batchClear').onclick=()=>{if(!confirm('清除本次待確認圖片？已儲存的學業與認列紀錄不受影響。'))return;batchRun++;batchBusy=false;batch.forEach(x=>URL.revokeObjectURL(x.url));batch=[];batchReview=[];$('batchStatus').textContent='已清空此次匯入。';$('batchProgress').hidden=true;renderBatch()}
 $('socialReview').oninput=updateSocialReview
 $('socialReview').onsubmit=e=>{e.preventDefault();let s=getSocialForm();if(!s)return;let d=socialDetails(s);if(s.official==='yes'&&!d.pass&&!confirm('校方顯示通過，但辨識的時數或心得與條件不一致。確定保留這份資料供後續核對？'))return
-s.date=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});if(persist({...audit,social:s})){resetSocialImport();$('socialMsg').textContent='已更新社會實踐與畢業進度。'}}
+s.date=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});if(persist({...audit,social:s})){batch.filter(x=>batchReview.includes(x.id)).forEach(x=>x.saved=true);renderBatch();resetSocialImport();$('socialMsg').textContent='已更新社會實踐與畢業進度。'}}
 
 page(0)
 
