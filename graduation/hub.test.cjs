@@ -49,3 +49,18 @@ const assert=require('node:assert/strict'),H=require('./hub-core'),C=require('./
  assert.deepEqual(H.scheduleListGeometry(p,w,h),{xs,ys:ys.slice(1)});
  console.log('PASS: seven-column course list, semester detection, code-to-period, classroom, multi-day, lunch break, tenth period, invalid code protection, synthetic geometry');
 }
+
+{
+ // Regression: OCR sees decimal dots, ideographic dots, spaces and mixed separators as commas.
+ const slots=['405.406[X201教室]','107。108[X202教室]','305,306.307[X203教室]','502·503·504[X204教室]','402,403,404[X205教室]','206.207.208[X206教室]','302 303 304[X207教室]','609.610[X208教室]'];
+ const source='學期\t課號\t課程名稱\t授課教師\t上課時間[教室]\n'+slots.map((slot,i)=>['1161','TEST10'+i,'測試課程'+i,'測試教師',slot].join('\t')).join('\n');
+ const parsed=H.parseSchedule(source,{term:'116-1',allowPeriod:true});
+ assert.equal(parsed.records.length,8);assert.equal(parsed.warnings.length,0);
+ assert.equal(parsed.records[0].record.room,'X201');assert.equal(parsed.records[7].record.end,'18:20');
+ const loose='1161 TEST001 測試 ARM 課程 測試師 405.406[X101教室]\n1161 專必 TEST002 另一個課程 3 測試師 309.310[X102教室]';
+ const looseParsed=H.parseSchedule(loose,{term:'116-1',allowPeriod:true});
+ assert.equal(looseParsed.records.length,2);assert.equal(looseParsed.records[0].record.name,'測試 ARM 課程');assert.equal(looseParsed.records[1].record.name,'另一個課程');assert.equal(looseParsed.records[1].record.teacher,'測試師');
+ assert.deepEqual(H.scheduleSourceTerms(loose),['116-1']);assert.equal(H.decodeScheduleCodes('405.40[X101教室]'),null);
+ assert.equal(H.decodeScheduleCodes('405.406[A.101教室]')[0].room,'A.101');
+ console.log('PASS: all 8 synthetic OCR rows with mixed period punctuation, loose text, correct room, no guessing invalid codes');
+}

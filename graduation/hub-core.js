@@ -83,14 +83,25 @@ function scheduleListGeometry(p,w,h){
  return best;
 }
 function normalizeTermLabel(s){const m=norm(s).replace(/\s/g,'').match(/^(\d{3})-?([12])$/);return m?m[1]+'-'+m[2]:''}
+function looseScheduleRow(line){
+ const s=norm(line);if(line.includes('\t')||line.includes('|'))return null;
+ const m=s.match(/^(\d{3}-?[12])\s+(?:(?:專必|專選|博通|基通|核心|必修|選修)\s+)?([A-Z0-9]{5,16})\s+(.+?)\s+([1-7]\d{2}(?:\s*[,，、；;.。·•:：]\s*[1-7]\d{2}|\s+[1-7]\d{2})*\s*[\[【〔(][^\]】〕)]+[\]】〕)])$/i);
+ if(!m)return null;
+ let middle=m[3].trim(),teacher='',name=middle;
+ const separated=middle.match(/^(.+?)\s+(?:[0-9]{1,2}\s+)?([\u3400-\u9fff]{2,4}|[A-Z]{2,5})$/);
+ if(separated){name=separated[1].trim();teacher=separated[2]}
+ return {term:normalizeTermLabel(m[1]),code:m[2],name,teacher,slot:m[4]};
+}
 function scheduleSourceTerms(raw){
  const out=new Set();let idx=-1;
- for(const line of String(raw).split(/\r?\n/)){const cols=splitRecord(line),h=cols.findIndex(x=>/^(學期|學年度學期)$/.test(x.replace(/\s/g,'')));if(h>=0){idx=h;continue}if(idx>=0){const t=normalizeTermLabel(cols[idx]);if(t)out.add(t)}}
+ for(const line of String(raw).split(/\r?\n/)){const loose=looseScheduleRow(line);if(loose?.term){out.add(loose.term);continue}const cols=splitRecord(line),h=cols.findIndex(x=>/^(學期|學年度學期)$/.test(x.replace(/\s/g,'')));if(h>=0){idx=h;continue}if(idx>=0){const t=normalizeTermLabel(cols[idx]);if(t)out.add(t)}}
  return [...out];
 }
 // AEUST three-digit code: first digit weekday, final two digits period. Room is in brackets.
 function decodeScheduleCodes(value){
- const s=norm(value).replace(/\s+/g,'').replace(/[，、；;]/g,',').replace(/[【〔(]/g,'[').replace(/[】〕)]/g,']');
+ // Period separators often become dots, middle dots or spaces during OCR.
+ // Repair only between complete three-digit codes; leave room punctuation untouched.
+ const s=norm(value).replace(/([1-7]\d{2})\s*[.。·•:：]+\s*(?=[1-7]\d{2}(?!\d))/g,'$1,').replace(/([1-7]\d{2})\s+(?=[1-7]\d{2}(?!\d))/g,'$1,').replace(/\s+/g,'').replace(/[，、；;]/g,',').replace(/[【〔(]/g,'[').replace(/[】〕)]/g,']');
  if(!s)return null;
  const result=[];let rest=s;
  while(rest){const m=rest.match(/^([1-7]\d{2}(?:,[1-7]\d{2})*)(?:\[([^\]]+)\])?(?:,|$)/);
@@ -133,6 +144,11 @@ function parseSchedule(raw,{term='',allowPeriod=false,courses=[]}={}){
   if(weekdays.filter(Boolean).length>=2&&new Set(weekdays.filter(Boolean)).size===weekdays.filter(Boolean).length){grid={days:weekdays,width:cols.length};header=null;continue}
   const idx=Object.fromEntries(Object.keys(aliases).map(k=>[k,find(cols,k)]));
   if(idx.name>=0&&(idx.day>=0||idx.slot>=0)&&(idx.start>=0||idx.slot>=0)){header=idx;grid=null;continue}
+  const loose=!grid?looseScheduleRow(rawLine):null;
+  if(loose){if(loose.term!==normalizeTermLabel(term)){warnings.push('第 '+n+' 行：學期與所選學期不同');continue}
+   const decoded=decodeScheduleCodes(loose.slot);if(!allowPeriod||!decoded){warnings.push('第 '+n+' 行：節次代碼無法換算（請確認使用節次參考或修正原文）');continue}
+   for(const b of decoded)add(loose.name,loose.code,b.day,b.range,b.room,loose.teacher,n);continue;
+  }
   if(grid){if(cols.length!==grid.width){warnings.push('第 '+n+' 行：表格欄位數不一致，未推測星期');continue}
    const prefix=cols.filter((_,j)=>!grid.days[j]).join(' '),range=span(prefix,allowPeriod)||span(cols.find((_,j)=>!grid.days[j])||'',allowPeriod);
    if(!range){warnings.push('第 '+n+' 行：無法辨識節次或時間');continue}
@@ -140,7 +156,7 @@ function parseSchedule(raw,{term='',allowPeriod=false,courses=[]}={}){
   }
   if(header){const get=k=>header[k]>=0?cols[header[k]]||'':'';let d=dayNumber(get('day')),slot=get('slot');
    if(header.term>=0){const source=normalizeTermLabel(get('term'));if(!source||source!==normalizeTermLabel(term)){warnings.push('第 '+n+' 行：學期無法確認或與所選學期不同');continue}}
-   if(!d&&/^[1-7]\d{2}/.test(norm(slot).replace(/\s/g,''))){const decoded=decodeScheduleCodes(slot);if(!allowPeriod||!decoded){warnings.push('第 '+n+' 行：節次代碼無法換算（請確認使用節次參考或修正原文）');continue}for(const b of decoded)add(get('name'),get('code'),b.day,b.range,b.room||get('room'),get('teacher'),n);continue}
+   if(!d&&/^[1-7]\d{2}/.test(norm(slot).replace(/\s/g,''))){const decoded=decodeScheduleCodes(slot);if(!allowPeriod||!decoded){warnings.push('第 '+n+' 行：'+(get('code')||get('name')||'課程')+'，時間欄「'+slot.slice(0,100)+'」無法換算（請核對節次代碼）');continue}for(const b of decoded)add(get('name'),get('code'),b.day,b.range,b.room||get('room'),get('teacher'),n);continue}
 
    if(!d){const m=slot.match(/^(?:星期|週|周|禮拜)\s*([一二三四五六日天1-7])\s*[:：]?\s*/);if(m){d=dayNumber(m[1]);slot=slot.slice(m[0].length)}}
    const start=clock(get('start')),end=clock(get('end'));add(get('name'),get('code'),d,start&&end&&start<end?[start,end]:span(slot,allowPeriod),get('room'),get('teacher'),n);continue;
