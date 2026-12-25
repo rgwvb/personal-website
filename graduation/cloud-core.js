@@ -1,12 +1,13 @@
 (function(root){
 'use strict';
-const KEYS=['aeust-general','aeust-settings','aeust-credits','aeust-creditsAudit','aeust-creditsminorTarget','hank113mine','hank113mineAudit','hank113mineminorTarget'];
+const KEYS=['aeust-general','aeust-settings','aeust-credits','aeust-creditsAudit','aeust-creditsminorTarget','hank113mine','hank113mineAudit','hank113mineminorTarget','aeust-hub'];
 const MAX=2600000,CHUNK=150000,own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),int=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
 function validate(data){
  if(!object(data)||Object.keys(data).some(k=>!KEYS.includes(k)))throw Error('同步資料格式不符');
  const ordered={};for(const k of KEYS){if(!own(data,k))continue;const raw=data[k];if(typeof raw!=='string')throw Error('欄位格式錯誤');let v=JSON.parse(raw);
- if(k==='aeust-general'){if(typeof v!=='boolean')throw Error('模式錯誤')}
+ if(k==='aeust-hub'){const hub=typeof module!=='undefined'&&module.exports?require('./hub-core.js'):root.HubCore;if(!hub)throw Error('學生管理模組未載入');hub.validate(v)}
+ else if(k==='aeust-general'){if(typeof v!=='boolean')throw Error('模式錯誤')}
  else if(k==='aeust-settings'){if(!object(v)||typeof v.dept!=='string'||v.dept.length>40||!int(v.year,100,150)||!Array.isArray(v.goals)||v.goals.length!==5||!v.goals.every(x=>int(x,0,300)))throw Error('學系設定錯誤')}
  else if(k.endsWith('minorTarget')){if(!int(v,20,100))throw Error('輔系目標錯誤')}
  else if(k.endsWith('Audit')){
