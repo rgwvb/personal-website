@@ -63,8 +63,23 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 </section>
 <section class="card" id="studentHub" aria-label="學生學習與生涯管理"></section>
 <dialog id="hubDialog" aria-labelledby="hubDialogTitle"><h3 id="hubDialogTitle"></h3><form id="hubForm"><div id="hubFields" class="hubForm"></div><p id="hubDialogMessage" role="status"></p><button type="submit" class="btn">儲存</button> <button type="button" id="hubDialogCancel">取消</button></form></dialog>
+<dialog id="hubScheduleImport" aria-labelledby="hubImportTitle">
+<h3 id="hubImportTitle">自動辨識與匯入課表</h3>
+<div class="hubLinks"><a href="https://portal.aeust.edu.tw/?mode=Query&amp;sid=CosQuery" target="_blank" rel="noopener noreferrer">校方班級課表查詢 ↗</a><a href="https://portal.aeust.edu.tw/?QueryMode=C&amp;mode=CosTimeQuery&amp;pname=CosQuery&amp;sid=CosQuery" target="_blank" rel="noopener noreferrer">校方時間課表查詢 ↗</a></div>
+<p class="hubNote">請先選擇校方學期、系級、班級。複製有時間的列表／課表，或截圖上傳。圖片在此裝置辨識；只儲存你確認的時段，不刪除既有紀錄。</p>
+<div class="hubForm"><label>匯入學期（如 115-2）<input id="hubImportTerm" type="text" maxlength="24"></label><label>上傳課表截圖<input id="hubImportFile" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+<button type="button" id="hubImportOcr">辨識截圖</button>
+<label class="hubImportLabel" for="hubImportText">貼上課表文字／修正辨識內容</label>
+<textarea id="hubImportText" rows="7" maxlength="80000" placeholder="可貼上有欄名的 CSV／TSV 表格，或逐行：星期一 08:10-09:00 課程名稱／教室／教師"></textarea>
+<label class="hubImportPeriod"><input type="checkbox" id="hubImportPeriod">使用校方日間第 1–9 節參考時間（請確認學期適用）</label>
+<small><a href="https://app.aeust.edu.tw/var/file/78/1078/img/1090/864730219.pdf#page=17" target="_blank" rel="noopener noreferrer">校方 APP 操作手冊的節次參考</a>；晚間及特殊節次請輸入實際時間。</small>
+<div class="hubActions"><button type="button" class="btn" id="hubImportAnalyze">自動解析／比對我的課程</button></div>
+<p id="hubImportMsg" role="status" aria-live="polite"></p>
+<div id="hubImportPreview"></div>
+<div class="hubActions"><button type="button" class="btn" id="hubImportSave" disabled>確認匯入勾選課程</button><button type="button" id="hubImportClose">關閉</button></div>
+</dialog>
 <section id="hubPrintReport"></section>
-<link rel="stylesheet" href="hub.css?v=3"><script src="hub-core.js?v=3"></script><script src="hub-ui.js?v=3"></script>
+<link rel="stylesheet" href="hub.css?v=4"><script src="hub-core.js?v=4"></script><script src="hub-ui.js?v=4"></script>
 <section class="card" id="schoolSources" aria-label="校方資料來源">
 <h2>校方資料與課程查詢</h2>
 <div class="schoolSourceGrid">

@@ -41,3 +41,15 @@
 @media print{#hubDialog,#studentHub .hubTabs,#studentHub .hubActions,#studentHub button,#studentHub input,#studentHub select{display:none!important}}
 
 #hubPrintReport{display:none}@media print{body.hub-printing main>*{display:none!important}body.hub-printing #hubPrintReport{display:block!important}body.hub-printing #hubPrintReport article{display:block;break-inside:avoid;margin:10px 0}body.hub-printing #hubPrintReport p{margin:6px 0}}
+#hubScheduleImport{width:min(760px,calc(100% - 24px));max-height:88vh;overflow:auto;border:1px solid #d7e2ee;border-radius:17px;padding:20px;box-shadow:0 22px 70px #18324d36}
+#hubScheduleImport::backdrop{background:#17304c70}
+#hubScheduleImport h3{margin:0 0 12px}
+#hubImportText{display:block;width:100%;resize:vertical;min-height:100px;padding:10px;border:1px solid #cbd8e6;border-radius:9px;font:inherit;box-sizing:border-box}
+.hubImportLabel{display:block;margin:12px 0 5px}
+.hubImportPeriod{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:10px 0}
+.hubImportRow{border:1px solid #dce5ef;border-radius:10px;margin:10px 0;padding:8px;min-width:0}
+.hubImportRow legend label{display:flex;gap:6px;align-items:center}
+#hubScheduleImport .hubActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#hubScheduleImport button{min-height:40px}
+@media(max-width:780px){#hubScheduleImport{padding:13px}#hubScheduleImport .hubForm{grid-template-columns:1fr}}
+@media print{#hubScheduleImport{display:none!important}}
