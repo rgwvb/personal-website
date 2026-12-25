@@ -53,11 +53,11 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 #audit .row{flex-wrap:wrap;padding:9px 0}#logs .row,#crossList .row{border-bottom:1px solid #edf1f6}#proofForm{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}#proofForm>*{min-width:0;max-width:100%}#proofName{flex:1 1 230px}
 @media(max-width:780px){#checks{grid-template-columns:1fr 1fr}body:not([data-page="4"]) #audit{display:none}#proofForm>*{width:100%}}
 </style><main><div class=row><div><h2 style="font-size:19px;margin:0" id=profile></h2><small>學生自製工具 · 非校方正式畢業審查</small></div><button id=mode onclick="switchMode()"></button></div>
-<details class=card id=settings style="margin-top:14px"><summary>設定</summary></details><style>#batchImport{padding:14px;border:1px solid #d6e3f6;background:#f8fbff;border-radius:14px;margin:14px 0}#batchImport [hidden]{display:none!important}#batchImport h3{margin:0 0 4px}#batchDrop{padding:12px;border:2px dashed #acbfdc;background:white;border-radius:12px;margin:10px 0}#batchDrop.dragging{background:#dff7ee;border-color:#087861}#batchDrop label{font-weight:700;display:block;color:#2158a8}#batchFiles{display:block;width:100%;margin:6px 0}#batchStatus{font-weight:600;margin:8px 0}#batchProgress{width:100%;accent-color:#2158a8}#batchActions{display:flex;flex-wrap:wrap;gap:6px}#batchList{display:grid;gap:8px;margin:10px 0}.batchItem{padding:10px;border-radius:10px;border:1px solid #dbe4ef;background:white;display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start}.batchItem img{width:84px;height:72px;object-fit:contain;border:1px solid #e3e9f3;border-radius:6px}.batchItem b{overflow-wrap:anywhere}.batchItem pre{max-height:150px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere}.batchItem button{margin:6px 4px 0 0}.batchItem summary{display:block;min-height:0;margin-top:8px}.batchItem small{display:block}@media(max-width:580px){.batchItem{grid-template-columns:64px minmax(0,1fr)}.batchItem img{width:64px;height:64px}}#gradeReview{border:1px solid #bccfe9;background:white;border-radius:12px;padding:12px;margin:12px 0}#gradeReview [hidden]{display:none!important}#gradeTableWrap{overflow:auto;max-height:580px;margin:10px 0}#gradeTable{border-collapse:collapse;width:100%;min-width:860px}#gradeTable th{position:sticky;top:0;background:#e8eef7;z-index:1;text-align:left;padding:8px 4px}#gradeTable td{border-bottom:1px solid #e4eaf1;padding:4px}#gradeTable input:not([type=checkbox]),#gradeTable select{width:100%;min-width:70px;padding:6px;font-size:14px;border-radius:6px}#gradeTable input[data-col="3"]{min-width:200px}#gradeTable input[data-col="2"]{min-width:110px}#gradeTable input[type=checkbox]{width:20px;min-height:20px}#gradeTable .bad{border:1px solid #dc7c69;background:#fff3ef}#gradeSources{display:flex;flex-wrap:wrap;gap:8px}#gradeSources a{display:block}#gradeSources img{width:100px;height:84px;object-fit:contain;border:1px solid #dae0ea}#gradeReviewStatus{margin:8px 0;color:#17477b;font-weight:600}</style><details class=card id=importBox style="margin-top:18px"><summary style="font-weight:bold;color:#235bc1">匯入資料（成績單 CSV／多張圖片／貼上）</summary>
+<details class=card id=settings style="margin-top:14px"><summary>設定</summary></details><style>#batchImport{padding:14px;border:1px solid #d6e3f6;background:#f8fbff;border-radius:14px;margin:14px 0}#batchImport [hidden]{display:none!important}#batchImport h3{margin:0 0 4px}#batchDrop{padding:12px;border:2px dashed #acbfdc;background:white;border-radius:12px;margin:10px 0}#batchDrop.dragging{background:#dff7ee;border-color:#087861}#batchDrop label{font-weight:700;display:block;color:#2158a8}#batchFiles{display:block;width:100%;margin:6px 0}#batchStatus{font-weight:600;margin:8px 0}#batchProgress{width:100%;accent-color:#2158a8}#batchActions{display:flex;flex-wrap:wrap;gap:6px}#batchList{display:grid;gap:8px;margin:10px 0}.batchItem{padding:10px;border-radius:10px;border:1px solid #dbe4ef;background:white;display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start}.batchItem img{width:84px;height:72px;object-fit:contain;border:1px solid #e3e9f3;border-radius:6px}.batchItem b{overflow-wrap:anywhere}.batchItem pre{max-height:150px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere}.batchItem button{margin:6px 4px 0 0}.batchItem summary{display:block;min-height:0;margin-top:8px}.batchItem small{display:block}@media(max-width:580px){.batchItem{grid-template-columns:64px minmax(0,1fr)}.batchItem img{width:64px;height:64px}} .clearAll{color:#a62938;border-color:#e0a7af;background:#fff2f4;font-weight:700}.crossDirection{color:#087861;font-weight:600}#gradeTable input[data-col="6"]{min-width:180px}#gradeReview{border:1px solid #bccfe9;background:white;border-radius:12px;padding:12px;margin:12px 0}#gradeReview [hidden]{display:none!important}#gradeTableWrap{overflow:auto;max-height:580px;margin:10px 0}#gradeTable{border-collapse:collapse;width:100%;min-width:860px}#gradeTable th{position:sticky;top:0;background:#e8eef7;z-index:1;text-align:left;padding:8px 4px}#gradeTable td{border-bottom:1px solid #e4eaf1;padding:4px}#gradeTable input:not([type=checkbox]),#gradeTable select{width:100%;min-width:70px;padding:6px;font-size:14px;border-radius:6px}#gradeTable input[data-col="3"]{min-width:200px}#gradeTable input[data-col="2"]{min-width:110px}#gradeTable input[type=checkbox]{width:20px;min-height:20px}#gradeTable .bad{border:1px solid #dc7c69;background:#fff3ef}#gradeSources{display:flex;flex-wrap:wrap;gap:8px}#gradeSources a{display:block}#gradeSources img{width:100px;height:84px;object-fit:contain;border:1px solid #dae0ea}#gradeReviewStatus{margin:8px 0;color:#17477b;font-weight:600}</style><details class=card id=importBox style="margin-top:18px"><summary style="font-weight:bold;color:#235bc1">匯入資料（成績單 CSV／多張圖片／貼上）</summary>
 <p style="margin:10px 0">選擇 UTF-8 CSV、TSV，或從校務系統複製整張表貼到下方。只在此裝置處理，確認後合併至「我的紀錄」。</p>
 <input type=file id=upload accept=".csv,.tsv,.txt" aria-label="成績單檔案"> <button onclick="sample()">下載空白 CSV 範本</button>
 <textarea style="width:100%;height:82px;padding:10px;border-radius:10px;border:1px solid #c5d3ea;margin:12px 0;font:inherit" id=raw aria-label="貼上成績單" placeholder="學期,類別,課號,課程名稱,學分,學期成績&#10;1131,專業必修,1ET1003,微積分,3,70"></textarea>
-<small>支援 1131 至 1162。校務表格取最後一欄成績，60 分起或「通過」視為已通過。核心與博雅課名請保留領域。支援 Markdown 表格。學期成績為 -- 時，1151 及以前暫列修習中，1152 起列預排，可手動調整。輔系請將選修別改為「輔系必修」或「輔系選修」，1IM1065 已預設另計。</small>
+<small>支援 1131 至 1162；匯入 CSV 或圖片時保留開課方向。校務表格取最後一欄成績，60 分起或「通過」視為已通過。核心與博雅課名請保留領域。支援 Markdown 表格。學期成績為 -- 時，1151 及以前暫列修習中，1152 起列預排，可手動調整。輔系請將選修別改為「輔系必修」或「輔系選修」，1IM1065 已預設另計。</small>
 <div style="margin-top:10px"><button class=btn onclick="previewData()">預覽匯入</button> <button onclick="cancelImport()">清除預覽</button> <button id=undo hidden onclick="undoImport()">復原上次匯入</button></div>
 <div id=batchImport>
 <h3>批次圖片匯入</h3>
@@ -69,11 +69,11 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 <div id=batchList></div><section id=gradeReview hidden>
 <div class=row><div><h3>核對成績單課程</h3><small>依截圖的每一列整理。紅色空白或格式異常的欄位請補齊；取消勾選可略過該列。</small></div><button type=button id=closeGradeReview>關閉核對</button></div>
 <div id=gradeSources></div>
-<div id=gradeTableWrap><table id=gradeTable><thead><tr><th>匯入</th><th>學期</th><th>選修別</th><th>課號</th><th>課程名稱</th><th>學分</th><th>學期成績</th></tr></thead><tbody id=gradeRows></tbody></table></div>
+<div id=gradeTableWrap><table id=gradeTable><thead><tr><th>匯入</th><th>學期</th><th>選修別</th><th>課號</th><th>課程名稱</th><th>學分</th><th>學期成績</th><th>開課方向（可空白）</th></tr></thead><tbody id=gradeRows></tbody></table></div>
 <div id=gradeReviewStatus role=status></div><button type=button class=btn id=confirmGradeRows>加入已確認課程並預覽</button>
 </section>
 <small>社會實踐採確認後的最新資料。成績列會交由既有成績單預覽核對。其他證明截圖僅分類及擷取文字，須手動認列。</small>
-</div><div id=backups><button onclick="backupFile()">備份目前紀錄</button><button onclick="$('restore').click()">還原個人紀錄</button><input type=file id=restore accept=".json" hidden onchange="restoreFile(this)"><small>跨裝置請先切到「我的紀錄」下載 JSON，再到新裝置還原。備份含成績及認列附件，請自行保管。</small></div><div id=report role=status></div><div id=sheet style="overflow:auto;max-height:310px"></div><button class=btn hidden id=apply onclick="commit()">確認合併至我的紀錄</button>
+</div><div id=backups><button onclick="backupFile()">備份目前紀錄</button><button type=button class=clearAll onclick="clearAllGraduation()">清除全部紀錄</button><button onclick="$('restore').click()">還原個人紀錄</button><input type=file id=restore accept=".json" hidden onchange="restoreFile(this)"><small>跨裝置請先切到「我的紀錄」下載 JSON，再到新裝置還原。備份含成績及認列附件，請自行保管。</small></div><div id=report role=status></div><div id=sheet style="overflow:auto;max-height:310px"></div><button class=btn hidden id=apply onclick="commit()">確認合併至我的紀錄</button>
 </details>
 <style>
 #road{margin-top:18px;background:linear-gradient(118deg,#fff 60%,#f0f6ff);border:1px solid #d6e3f6}
@@ -120,7 +120,7 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 <button type=button onclick="page(3);$('batchImport').scrollIntoView({block:'start'})">返回批次圖片</button> <button id=socialManual type=button onclick="editSocial()">手動輸入截圖資料</button>
 <small>重複匯入時以最新確認的校務資料覆蓋上一份，時數不重複加總。原有手動紀錄會保留。</small>
 </div>
-<details><summary>跨領域課程對照</summary><small>僅採計已通過且經認列的課程。跨系選修與微學分合計至少 4 學分，不重複增加主修總學分。輔系課程預設不採計。</small><div id=crossList></div></details>
+<details><summary>跨領域課程對照</summary><small>僅採計已通過且經認列的課程。跨系選修與微學分合計至少 4 學分，不重複增加主修總學分。有開課方向標籤者會自動列為待認列候選。預估值供核對，確認後才納入畢業門檻。</small><p id=crossSummary style="font-weight:700;color:#087861"></p><div id=crossList></div></details>
 <details open><summary>認列紀錄與證明</summary><div id=logs></div>
 <form id=proofForm>
 <input type=hidden id=editId>
@@ -203,7 +203,7 @@ if(custom)$('msg').textContent=total?'依自訂分類試算，超修不跨類計
 $('bars').innerHTML='<div class=row><h2>分類進度</h2><small>🟦 已通過　🟩 在修可補</small></div>'+req.map((r,i)=>`<div class=row><b>${cats[i]}</b><small>${a.nums[i]} / ${r}　缺 ${r-a.nums[i]}</small></div><div class=bar><i style="width:${100*a.nums[i]/(r||1)}%"></i><em style="width:${100*(b.nums[i]-a.nums[i])/(r||1)}%"></em></div>`).join('')
 $('notice').textContent=custom?'':'尚缺核心類別：'+(areas.slice(0,4).filter((_,i)=>!rows.some(x=>x.g==i&&x.u>=2&&x.s==2)).join('、')||'無')+'。'
 let f=+$('filter').value
-$('list').innerHTML=rows.map((x,i)=>({...x,i})).filter(x=>($('term').value<0||x.t==$('term').value)&&($('cat').value<0||x.k==$('cat').value)&&(f<0||x.s==f||f==5&&x.s!=2)&&(x.n+(x.id||'')).includes($('search').value.trim())).sort((a,b)=>a.t-b.t).map(x=>`<article><span class=tag>${terms[x.t]}</span><div><b>${esc(x.actual||x.n)}</b><small>${cats[x.k]} · ${x.id?.replace('1C1100','1CI100')||areas[x.g]}${x.mid?' · 期中 '+esc(x.mid):''}${x.grade&&x.grade!='--'?' · 學期 '+esc(x.grade):''}</small></div>${x.u} 學分<select aria-label="課程狀態" class=s${x.s} onchange="rows[${x.i}].s=+this.value;update()">${opts(statusList,x.s)}</select>${x.id?'':`<button onclick="if(confirm('刪除這門課？')){rows.splice(${x.i},1);update()}">刪除</button>`}</article>`).join('')||'沒有符合的課程。請調整篩選或新增課程。'}
+$('list').innerHTML=rows.map((x,i)=>({...x,i})).filter(x=>($('term').value<0||x.t==$('term').value)&&($('cat').value<0||x.k==$('cat').value)&&(f<0||x.s==f||f==5&&x.s!=2)&&(x.n+(x.id||'')+(x.dir||'')).includes($('search').value.trim())).sort((a,b)=>a.t-b.t).map(x=>`<article><span class=tag>${terms[x.t]}</span><div><b>${esc(x.actual||x.n)}</b><small>${cats[x.k]} · ${x.id?.replace('1C1100','1CI100')||areas[x.g]}${x.mid?' · 期中 '+esc(x.mid):''}${x.grade&&x.grade!='--'?' · 學期 '+esc(x.grade):''}</small>${x.dir?'<small class="crossDirection">開課方向：'+esc(x.dir)+'</small>':''}</div>${x.u} 學分<select aria-label="課程狀態" class=s${x.s} onchange="rows[${x.i}].s=+this.value;update()">${opts(statusList,x.s)}</select>${x.id?'':`<button onclick="if(confirm('刪除這門課？')){rows.splice(${x.i},1);update()}">刪除</button>`}</article>`).join('')||'沒有符合的課程。請調整篩選或新增課程。'}
 $('entry').onsubmit=e=>{e.preventDefault();let n=$('titleBox').value.trim(),norm=x=>x.normalize('NFKC').replace(/\s/g,'').toLowerCase(),g=+$('kind').value,u=+$('pts').value;if(!n||rows.some(x=>norm(x.n)==norm(n)))return alert('請填寫未重複的課名，同名重修請更新原課程。');if(custom){if(g==5?u!==0:u<=0)return alert('請確認零學分課程及學分數');rows.push({n,u,t:+$('season').value,k:g>=6?6:g,g,im:minorType(g),s:+$('state').value});clearFilters();$('titleBox').value='';update();return}if(g<4&&u!=2)return alert('範例課程表每門核心通識為 2 學分。');rows.push({n,u,t:+$('season').value,k:g>=9?6:g<4?1:g<8?2:4,g:g>=9?9:g,im:g>=9?['必修','選修','待確認'][g-9]:undefined,s:+$('state').value});clearFilters();$('titleBox').value='';update()}
 let draft=null,backup=null
 function sample(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff學期,類別,課號,課程名稱,學分,學期成績\r\n'],{type:'text/csv'}));a.download='AEUST.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
@@ -223,14 +223,15 @@ function parse(text){
 }
 function mine(){return JSON.parse(localStorage.getItem(mineKey))||seed(false)}
 const norm=s=>String(s).normalize('NFKC').replace(/\s/g,'').toLowerCase()
+function unindexTranscript(line){return line.length===10&&/^\d+$/.test(line[0])&&/^\d{4}$/.test(line[1])?line.slice(1):line}
 function processData(text,data){
  let log=[],count=0,errors=0
  let src=parse(text)
  for(let [i,line] of src.entries()){
- if(!i&&/學期|學年/.test(line[0]))continue
+ if(!i&&/學期|學年/.test(line.join(' ')))continue
  try{
- let [t,k,id,n,u,r]=line
- if(line.length==9){n=line[5];u=line[6];r=line[8]}else if(line.length!=6)throw Error('需 6 或 9 欄')
+ line=unindexTranscript(line);let [t,k,id,n,u,r,dir='']=line
+ if(line.length==9){dir=line[4]||'';n=line[5];u=line[6];r=line[8]}else if(line.length!==6&&line.length!==7)throw Error('需 6、7 或 9 欄');dir=normalizeDirection(dir)
  if(!/^\d{3}[12]$/.test(t)||+t.slice(0,3)<yr||+t.slice(0,3)>=yr+4||!n||!id||!/^\d+$/.test(u)||+u>12)throw Error('檢查學期、課號、課名與學分')
  let s=r=='--'||!r?(!custom&&+t>1151?4:1):r=='預排'?4:['通過','及格'].includes(r)?2:['未通過','不及格'].includes(r)?3:['修習中','在修'].includes(r)?1:/^\d+(\.\d+)?$/.test(r)&&+r<=100?(+r>=60?2:3):0
  if(!s)throw Error('成績不明')
@@ -249,9 +250,11 @@ function processData(text,data){
  if(x&&(x.t!==term||x.u!=+u||x.k!=cat||x.g!=g))throw Error('同名或同課號，請手動核對')
  if(!x){fresh=true;x={n,t:term,u:+u,k:cat,g,code,im:cat==6?(code=='1IM1065'||k.includes('必修')?'必修':k.includes('選修')?'選修':'待確認'):undefined};data.push(x)}
  }
- let note=fresh?'新增':x.s==s&&x.grade===r&&x.mid===mid?'已存在':x.s==2&&s!=2?'保留已通過':'更新'
- if(note=='新增'||note=='更新'){Object.assign(x,{s,grade:r,actual:n,mid});count++}
- log.push([t,n,u+' 學分',x.k==6?'輔系'+(x.im||''):cats[x.k],r=='--'?statusList[s]:r,note])
+ let dirChanged=!!dir&&x.dir!==dir;if(dirChanged)x.dir=dir
+ if(line.length!==9)mid=x.mid||''
+ let note=fresh?'新增':x.s==s&&x.grade===r&&(x.mid||'')===mid?'已存在':x.s==2&&s!=2?'保留已通過':'更新'
+ if(note=='新增'||note=='更新'){Object.assign(x,{s,grade:r,actual:n,mid});count++}else if(dirChanged){note='補充開課方向';count++}
+ log.push([t,n,u+' 學分',x.k==6?'輔系'+(x.im||''):cats[x.k],r=='--'?statusList[s]:r,note,dir?'開課方向：'+dir:''])
  }catch(e){errors++;log.push(['第 '+(i+1)+' 列',line[3]||line[0],'略過',e.message])}
  }
  return {data,count,log,errors}
@@ -290,7 +293,7 @@ async function restoreFile(input){
  if(!x||typeof x.n!=='string'||!x.n||x.n.length>200||!Number.isInteger(x.u)||x.u<0||x.u>12||!Number.isInteger(x.t)||!terms[x.t]||!Number.isInteger(x.k)||!cats[x.k]||!Number.isInteger(x.s)||!statusList[x.s])throw Error()
  if(i<base.length){if(JSON.stringify([x.n,x.u,x.t,x.k,x.id])!==JSON.stringify(base[i]))throw Error()}
  else if(x.id!==undefined||!Number.isInteger(x.g)||!areas[x.g]||x.k!==(custom?Math.min(x.g,6):x.g<4?1:x.g<8?2:x.g===8?4:6))throw Error()
- for(let k of ['grade','actual','mid','code','im'])if(x[k]!=null&&typeof x[k]!=='string')throw Error()
+ for(let k of ['grade','actual','mid','code','im','dir'])if(x[k]!=null&&typeof x[k]!=='string')throw Error()
  if(x.im&&!['必修','選修','待確認'].includes(x.im))throw Error()
  }
  if(!confirm('將以備份內的 '+items.length+' 筆課程'+(restored?'與門檻紀錄':'')+'覆蓋「我的紀錄」。若需保留舊紀錄，請先取消並備份。'))return
@@ -317,24 +320,25 @@ localStorage.setItem(modeKey,JSON.stringify(o));audit=o;paintAudit();return true
 catch{alert('未儲存。請確認瀏覽器可使用本機儲存，或縮小附件（合計約 1.3 MB）。');return false}}
 function auditStats(a,rs){
 let approved=a.logs.filter(x=>x.s===2),ok=k=>approved.some(x=>x.k===k),hours=k=>Math.round(approved.filter(x=>x.k===k).reduce((n,x)=>n+x.h,0)*100)/100
-let full=0,micro=0,choices=new Map(a.courses)
-let candidates=rs.filter(x=>[4,6].includes(x.k)&&x.s!==0).map(x=>{
-let id=JSON.stringify([x.code||x.n,x.t]),v=choices.get(id)??(/^(1HA|1TC|DN)/.test(x.code||'')?1:0)
-if(x.s==2){if(v===2)full+=x.u;if(v===3)micro+=x.u}
-return {x,id,v}})
+let full=0,micro=0,estimateFull=0,estimateMicro=0,choices=new Map(a.courses)
+let candidates=rs.filter(x=>([4,6].includes(x.k)||!!x.dir)&&x.s!==0).map(x=>{
+let id=JSON.stringify([x.code||x.n,x.t]),tags=directionTags(x.dir),code=x.code||x.id||'',suggest=tags.length?(/^(?:DN|ET)\d/.test(code)?3:2):/^(1HA|1TC)/.test(code)?2:/^DN\d/.test(code)?3:0,v=choices.get(id)??(suggest||x.dir?1:0)
+if(x.s==2){if(v===2)full+=x.u;if(v===3)micro+=x.u;if(v===1){if(suggest===3)estimateMicro+=x.u;else if(suggest===2)estimateFull+=x.u}}
+return {x,id,v,tags,suggest}})
 let cross=full+Math.min(micro,2),social=a.social?socialDetails(a.social):null,lecture=social?social.total:hours(2),vol=social?a.social.volunteer:hours(4),service=social?a.social.course>=1:ok(3)
-return {candidates,cross,micro,lecture,vol,ok,service,social,done:[ok(0),social?social.lecture:lecture>=24,social?social.practice:(service||vol>=12),cross>=4,social?social.official:ok(5)]}
+return {candidates,cross,micro,estimated:full+estimateFull+Math.min(micro+estimateMicro,2),lecture,vol,ok,service,social,done:[ok(0),social?social.lecture:lecture>=24,social?social.practice:(service||vol>=12),cross>=4,social?social.official:ok(5)]}
 }
 function paintAudit(){
 if(modeKey!==key()+'Audit'){ resetSocialImport(); $('proofType').innerHTML=proofOptions(); $('proofForm').reset();$('editId').value='';$('clearProof').hidden=true;syncType();try{audit=readAudit()}catch{modeKey=null;$('road').textContent=$('checks').textContent='無法讀取門檻資料，請檢查瀏覽器儲存設定。';return}}
-let {candidates,cross,micro,lecture,vol,ok,service,social,done}=auditStats(audit,rows),a=calc(false)
+let {candidates,cross,micro,estimated,lecture,vol,ok,service,social,done}=auditStats(audit,rows),a=calc(false)
 let ready=a.total===128&&a.b>=2&&!a.z&&done.every(Boolean)
 let pending=k=>audit.logs.some(x=>x.k===k&&x.s===1)
 roadmap(a,{done,lecture,vol,candidates,cross,social},pending);showSocial()
-let tiles=[['專業技術',+done[0],1,'項',pending(0)?'有資料待認列':'入學後取得，九選一'],['軟能力講座',lecture,24,'小時','累計認列時數'],['自我實踐',service?1:vol,service?1:12,service?'學期':'小時',service?'服務學習課程':'志工服務或服務學習一學期'],['跨領域',cross,4,'學分',`微學分採計 ${Math.min(2,micro)}，上限 2`]]
+let tiles=[['專業技術',+done[0],1,'項',pending(0)?'有資料待認列':'入學後取得，九選一'],['軟能力講座',lecture,24,'小時','累計認列時數'],['自我實踐',service?1:vol,service?1:12,service?'學期':'小時',service?'服務學習課程':'志工服務或服務學習一學期'],['跨領域',cross,4,'學分',`微學分採計 ${Math.min(2,micro)}，上限 2 · 預估含自動候選 ${estimated} 學分`]]
 $('estimate').textContent=ready?'試算已達標，請以校方審核為準':`主修 ${a.total} / 128 學分 · ${done.filter(Boolean).length} / ${done.length} 項檢核完成${done[4]?'':' · 社會實踐待確認'}`
 $('checks').innerHTML=tiles.map(([name,v,max,u,tip],i)=>`<div><b>${name}</b><strong>${v} / ${max} <small>${u}</small></strong><progress value="${Math.min(v,max)}" max="${max}"></progress><small>${done[i]?'已達標':v>=max?'細項待完成':'尚缺 '+ +(max-v).toFixed(2)+' '+u} · ${tip}</small></div>`).join('')
-$('crossList').innerHTML=candidates.map(({x,v},i)=>`<div class=row><div>${esc(x.n)}<small>${terms[x.t]} · ${x.u} 學分 · ${statusList[x.s]} · ${cats[x.k]}</small></div><select aria-label="第 ${i+1} 門認列方式" data-i="${i}">${opts(['不採計','待認列','跨系已認列','微學分已認列'],v)}</select></div>`).join('')||'匯入成績單後，這裡會列出專業選修和輔系課程。'
+$('crossSummary').textContent='已認列 '+cross+' / 4 學分 · 含自動分類候選預估 '+estimated+' 學分（微學分最多採計 2）';
+$('crossList').innerHTML=candidates.map(({x,v,tags,suggest},i)=>`<div class=row><div>${esc(x.actual||x.n)}<small>${terms[x.t]} · ${x.u} 學分 · ${statusList[x.s]} · ${cats[x.k]}</small>${x.dir?'<small class="crossDirection">開課方向：'+esc(x.dir)+'</small>':''}${suggest?'<small>自動分類：'+(suggest===3?'微學分候選':'跨域選修候選')+'</small>':''}</div><select aria-label="第 ${i+1} 門認列方式" data-i="${i}">${opts(['不採計','待認列','跨系已認列','微學分已認列'],v)}</select></div>`).join('')||'匯入成績單後，這裡會列出專業選修、輔系和有跨域方向的課程。'
 $('crossList').onchange=e=>{let m=new Map(audit.courses);m.set(candidates[e.target.dataset.i].id,+e.target.value);if(!persist({...audit,courses:[...m]}))paintAudit()}
 $('logs').innerHTML=audit.logs.map((v,i)=>`<div class=row><div><small>${types[v.k]} · ${esc(v.date||'日期未填')} ${v.h?v.h+' 小時':''}</small>${esc(v.name)}</div><div><span class=tag>${states[v.s]}</span> ${v.file?`<button data-file="${i}">下載證明</button>`:''} <button data-edit="${i}">編輯</button></div></div>`).join('')||'<small>尚無紀錄</small>'
 }
@@ -600,7 +604,7 @@ if(col===8){s=s.replace(/^[~—–－]+$/,'--').replace(/^通过$/,'通過').rep
 return s
 }
 async function recognizeGradeGrid(canvas,g,worker,still,status){
-let n=g.ys.length-1,table=Array.from({length:n},()=>Array(6).fill('')),raw=[]
+let n=g.ys.length-1,table=Array.from({length:n},()=>Array(7).fill('')),raw=[]
 let fields=[[0,0,'學期'],[1,1,'選修別'],[2,2,'課號'],[5,3,'課程名稱'],[6,4,'學分'],[8,5,'學期成績']]
 for(let [src,col,label] of fields){
 if(!still())return null
@@ -613,6 +617,7 @@ let vals=gradeWords(data,n,parts.rowH)
 for(let i=0;i<n;i++)table[i][col]=cleanGradeCell(vals[i],src)
 raw.push(label+':\n'+vals.map((x,i)=>(i+1)+' '+x).join('\n'))
 }
+for(let i=0;i<n;i++){if(!still())return null;let box=[g.xs[4]+3,g.ys[i]+3,g.xs[5]-3,g.ys[i+1]-3];if(!directionHasText(canvas,box))continue;status('辨識跨域開課方向 · 第 '+(i+1)+' 列',.96);await worker.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:''});let {data}=await worker.recognize(cropSocial(canvas,box));table[i][6]=normalizeDirection(data.text);raw.push('第 '+(i+1)+' 列開課方向：'+data.text)}
 return {type:'成績單',draft:{},grades:table,raw:raw.join('\n\n'),grid:true}
 }
 function likelyGradeTable(text,grades){
@@ -620,6 +625,7 @@ let s=text.normalize('NFKC'),compact=s.replace(/\s/g,'')
 return grades.length>0||(/學期成績|課程名稱|科目代碼|選修別|成績單/.test(compact)&&!/社會實踐|志工服務|新生定向|社會接軌/.test(compact))||s.split('\n').filter(line=>/\b\d{3}[12]\b/.test(line)&&/[A-Z0-9]{5,}/i.test(line)&&/\d/.test(line.slice(-15))).length>=2||(/\b\d{3}[12]\b/.test(s)&&/[A-Z]{2}\d{4,}/i.test(s)&&/專業[必選]修|基礎通識|博雅通識/.test(compact))
 }
 function gradeFieldOk(v,i){
+if(i===6)return typeof v==='string'&&v.length<=240
 if(i===0)return /^\d{3}[12]$/.test(v)&&+v.slice(0,3)>=yr&&+v.slice(0,3)<yr+4
 if(i===1)return /^(專業必修|專業選修|基礎通識|核心通識(?:必修)?|博雅通識|輔系[必選]修)$/.test(v)
 if(i===2)return /^[A-Z0-9]{5,14}$/i.test(v)
@@ -628,7 +634,7 @@ if(i===4)return /^\d{1,2}$/.test(v)&&+v<=12
 return /^(?:100|\d{1,2})(?:\.\d+)?$/.test(v)&&+v<=100||['--','通過','及格','不及格','未通過','修習中','預排'].includes(v)
 }
 
-let batch=[],batchRun=0,batchBusy=false,batchReview=[]
+let batch=[],batchRun=0,batchBusy=false,batchReview=[],clearEpoch=0
 function openBatch(){page(3);$('importBox').open=true;$('batchImport').scrollIntoView({block:'nearest'})}
 function renderBatch(){
 $('batchActions').hidden=!batch.length
@@ -641,6 +647,7 @@ ${x.raw?'<details><summary>查看辨識文字</summary><pre>'+esc(x.raw)+'</pre>
 <button type=button data-remove="${i}" ${batchBusy?'disabled':''}>移除</button></div></article>`).join('')
 }
 async function addBatchFiles(files){
+let epoch=clearEpoch
 if(demo)switchMode()
 openBatch()
 let images=[...files].filter(f=>/^image\/(png|jpeg|webp)$/.test(f.type)&&f.size<=15000000)
@@ -648,7 +655,7 @@ let n=0
 for(let f of images){if(batch.length>=20)break
 // Match binary bytes for duplicate selections, including files renamed between selections.
 let digest=await crypto.subtle.digest('SHA-256',await f.arrayBuffer()),id=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')
-if(batch.some(x=>x.id===id))continue
+if(epoch!==clearEpoch)return;if(batch.some(x=>x.id===id))continue
 batch.push({id,name:f.name,url:URL.createObjectURL(f),state:'queued'});n++}
 $('batchFiles').value='';$('socialFile').value=''
 renderBatch()
@@ -693,14 +700,14 @@ $('socialImport').scrollIntoView({block:'start'})
 }
 function appendBatchGrades(candidates){
 let raw=$('raw').value.trim(),rows
-try{rows=raw?parse(raw):[['學期','選修別','課號','課程名稱','學分','學期成績']]}catch{return $('batchStatus').textContent='目前貼上的成績表格式有誤，請先修正。'}
+try{rows=raw?parse(raw):[['學期','選修別','課號','課程名稱','學分','學期成績','開課方向']]}catch{return $('batchStatus').textContent='目前貼上的成績表格式有誤，請先修正。'}
 let has=new Map()
-for(let a of rows){if(a.length>=6&&/^\d{4}$/.test(a[0]))has.set(a[0]+'|'+a[2].toUpperCase(),a)}
+rows=rows.map(unindexTranscript);if(rows[0]?.[0]==='index')rows[0]=rows[0].slice(1);for(let a of rows){if(a.length>=6&&/^\d{4}$/.test(a[0]))has.set(a[0]+'|'+a[2].toUpperCase(),a)}
 let n=0,conflict=0
 let grouped=new Map()
 for(let a of candidates){let k=a[0]+'|'+a[2].toUpperCase();if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(a)}
 for(let [k,vals] of grouped){
-let distinct=[...new Set(vals.map(a=>JSON.stringify(a)))];if(distinct.length>1){conflict++;continue}if(has.has(k)){conflict++;continue}
+let distinct=[...new Set(vals.map(a=>JSON.stringify(a)))];if(distinct.length>1){conflict++;continue}if(has.has(k)){let prev=has.get(k),incoming=vals[0],d=incoming[6]||'';if(d&&prev.length===6){prev.push(d);n++}else if(d&&prev.length===7&&!prev[6]){prev[6]=d;n++}else if(d&&prev.length===9&&!prev[4]){prev[4]=d;n++}else conflict++;continue}
 rows.push(vals[0]);has.set(k,vals[0]);n++
 }
 $('raw').value=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','')+'"').join(',')).join('\n')
@@ -719,7 +726,7 @@ $('batchList').onclick=e=>{let s=e.target.dataset.social,r=e.target.dataset.remo
 $('batchSocial').onclick=()=>reviewBatchSocial(batch.filter(x=>x.type==='社會實踐'))
 $('batchGrades').onclick=()=>openGradeReview(batch)
 $('batchRetry').onclick=()=>{batch.filter(x=>x.state==='error').forEach(x=>x.state='queued');runBatch()}
-$('batchClear').onclick=()=>{if(!confirm('清除本次待確認圖片？已儲存的學業與認列紀錄不受影響。'))return;batchRun++;batchBusy=false;batch.forEach(x=>URL.revokeObjectURL(x.url));batch=[];batchReview=[];$('gradeReview').hidden=true;$('batchStatus').textContent='已清空此次匯入。';$('batchProgress').hidden=true;renderBatch()}
+$('batchClear').onclick=()=>{if(!confirm('清除本次待確認圖片？已儲存的學業與認列紀錄不受影響。'))return;clearEpoch++;batchRun++;batchBusy=false;batch.forEach(x=>URL.revokeObjectURL(x.url));batch=[];batchReview=[];$('gradeReview').hidden=true;$('batchStatus').textContent='已清空此次匯入。';$('batchProgress').hidden=true;renderBatch()}
 $('socialReview').oninput=updateSocialReview
 $('socialReview').onsubmit=e=>{e.preventDefault();let s=getSocialForm();if(!s)return;let d=socialDetails(s);if(s.official==='yes'&&!d.pass&&!confirm('校方顯示通過，但辨識的時數或心得與條件不一致。確定保留這份資料供後續核對？'))return
 s.date=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});if(persist({...audit,social:s})){batch.filter(x=>batchReview.includes(x.id)).forEach(x=>x.saved=true);renderBatch();resetSocialImport();$('socialMsg').textContent='已更新社會實踐與畢業進度。'}}
@@ -728,11 +735,11 @@ s.date=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});if(persis
 let gradeReviewItems=[],gradeDraft=[]
 function openGradeReview(items){
 gradeReviewItems=items.filter(x=>x.type==='成績單')
-gradeDraft=gradeReviewItems.flatMap((x,idx)=>(x.grades||[]).map((a,i)=>({source:idx,line:i+1,values:[...a],include:true})))
+gradeDraft=gradeReviewItems.flatMap((x,idx)=>(x.grades||[]).map((a,i)=>({source:idx,line:i+1,values:Array.from({length:7},(_,j)=>a[j]??''),include:true})))
 if(!gradeDraft.length){$('batchStatus').textContent='尚未整理出可讀的成績列。請重新選擇清晰完整的截圖，或手動新增課程。';return}
 $('gradeReview').hidden=false
 $('gradeSources').innerHTML=gradeReviewItems.map((x,i)=>`<a href="${x.url}" target="_blank" rel="noopener"><img src="${x.url}" alt="第 ${i+1} 張成績單"><small>原圖 ${i+1} · ${x.grades.length} 列</small></a>`).join('')
-$('gradeRows').innerHTML=gradeDraft.map((r,i)=>'<tr><td><label><input type=checkbox data-row="'+i+'" data-col="include" checked> '+(r.source+1)+'-'+r.line+'</label></td>'+r.values.map((v,j)=>`<td><input aria-label="第${i+1}列${['學期','選修別','課號','課程名稱','學分','學期成績'][j]}" data-row="${i}" data-col="${j}" value="${esc(String(v)).replaceAll('"','&quot;')}" class="${gradeFieldOk(v,j)?'':'bad'}" ${j===4?'inputmode="numeric"':''}></td>`).join('')+'</tr>').join('')
+$('gradeRows').innerHTML=gradeDraft.map((r,i)=>'<tr><td><label><input type=checkbox data-row="'+i+'" data-col="include" checked> '+(r.source+1)+'-'+r.line+'</label></td>'+r.values.map((v,j)=>`<td><input aria-label="第${i+1}列${['學期','選修別','課號','課程名稱','學分','學期成績','開課方向'][j]}" data-row="${i}" data-col="${j}" value="${esc(String(v)).replaceAll('"','&quot;')}" class="${gradeFieldOk(v,j)?'':'bad'}" ${j===4?'inputmode="numeric"':''}></td>`).join('')+'</tr>').join('')
 updateGradeReview();$('gradeReview').scrollIntoView({block:'start'})
 }
 function updateGradeReview(){
@@ -744,6 +751,36 @@ $('gradeRows').oninput=e=>{let el=e.target,idx=+el.dataset.row,j=el.dataset.col,
 $('closeGradeReview').onclick=()=>{$('gradeReview').hidden=true}
 $('confirmGradeRows').onclick=()=>{let selected=gradeDraft.filter(x=>x.include);if(!selected.length||selected.some(x=>!x.values.every(gradeFieldOk)))return;for(let r of gradeDraft){gradeReviewItems[r.source].grades[r.line-1]=r.values}
 appendBatchGrades(selected.map(x=>x.values));$('gradeReview').hidden=true;renderBatch()}
+
+
+const crossDirections=['證照培訓','醫護科技','數位科技','遠東人實踐','智慧醫護精實管理','境外實習']
+function normalizeDirection(raw){
+let s=String(raw||'').normalize('NFKC').replace(/[ \t]+/g,'').replace(/[\/／、,;；|]+/g,'\n').trim()
+if(!s||/^[-–—]+$/.test(s))return ''
+let remain=s.replace(/\s/g,''),result=[]
+for(let tag of [...crossDirections].sort((a,b)=>b.length-a.length)){if(remain.includes(tag)){result.push(tag);remain=remain.replaceAll(tag,'')}}
+remain=remain.replace(/^[.。·\s]+|[.。·\s]+$/g,'')
+return [...crossDirections.filter(t=>result.includes(t)),...(remain?[remain]:[])].join('／').slice(0,240)
+}
+function directionTags(raw){
+let s=String(raw||'').replace(/\s/g,'')
+return crossDirections.filter(tag=>s.includes(tag))
+}
+function directionHasText(canvas,[x,y,r,b]){
+if(r<=x||b<=y)return false
+let p=canvas.getContext('2d').getImageData(x,y,r-x,b-y).data,n=0
+for(let i=0;i<p.length;i+=4){if(p[i]<145&&p[i+1]<145&&p[i+2]<145&&++n>=12)return true}
+return false
+}
+function clearAllGraduation(){
+if(!confirm('確定清除學分系統的全部紀錄？會移除電子系、通用版與示範模式的已儲存課程、畢業門檻、認列證明、輔系目標及待匯入圖片。學系與學分設定保留，原始課程範本會恢復為未修。清除後無法復原，除非你事先下載備份。'))return
+try{
+for(let k of ['hank113mine','hank113demo','aeust-credits'])for(let suffix of ['','Audit','minorTarget'])localStorage.removeItem(k+suffix)
+localStorage.setItem('aeust-general',JSON.stringify(custom))
+}catch{alert('清除本機儲存失敗，請確認瀏覽器權限。');return}
+batchRun++;batchBusy=false;batch.forEach(x=>URL.revokeObjectURL(x.url));batch=[];batchReview=[];gradeDraft=[];gradeReviewItems=[];$('gradeReview').hidden=true;$('batchStatus').textContent='';$('batchProgress').hidden=true;$('batchFiles').value='';renderBatch()
+resetSocialImport();backup=null;cancelImport();$('undo').hidden=true;demo=false;modeKey=null;history.replaceState(null,'','#mine');clearFilters();load();page(3);$('report').textContent='已清除全部紀錄，請重新匯入。'
+}
 
 page(0)
 
