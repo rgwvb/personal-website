@@ -43,7 +43,7 @@ function previewSchedule(){try{
  const parsed=C.parseSchedule($('hubImportText').value,{term:termLabel,allowPeriod:$('hubImportPeriod').checked,courses});importPreview=parsed;
  const anyMatch=parsed.records.some(r=>r.matched);
  $('hubImportPreview').innerHTML=parsed.records.map(({record:r,matched,code},i)=>'<fieldset class="hubImportRow"><legend><label><input type="checkbox" class="hubImportPick" '+(!anyMatch||matched?'checked':'')+'> '+(matched?'已比對個人課程':'待核對')+(code?' · '+esc(code):'')+'</label></legend><div class="hubForm">'+defs.schedule.filter(f=>f[0]!=='term').map(f=>formField(f,r)).join('')+'</div></fieldset>').join('')+(parsed.warnings.length?'<details><summary>'+parsed.warnings.length+' 行未辨識（未匯入）</summary><ul>'+parsed.warnings.slice(0,100).map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></details>':'');
- $('hubImportMsg').textContent='辨識 '+parsed.records.length+' 個時段，'+parsed.records.filter(x=>x.matched).length+' 個符合已匯入課程；'+parsed.warnings.length+' 行未辨識。請核對所有欄位，再選擇儲存。';
+ $('hubImportMsg').textContent='辨識 '+parsed.records.length+' 個時段，'+parsed.records.filter(x=>x.matched).length+' 個符合已匯入課程；'+parsed.warnings.length+' 行未辨識。未比對的課程仍可勾選。請核對所有欄位，再選擇儲存。';
  $('hubImportSave').disabled=!parsed.records.length;
  }catch(e){importPreview=null;$('hubImportPreview').replaceChildren();$('hubImportSave').disabled=true;$('hubImportMsg').textContent=e.message||'無法解析課表'}}
 function invalidatePreview(){importPreview=null;$('hubImportPreview').replaceChildren();$('hubImportSave').disabled=true}
@@ -84,7 +84,7 @@ async function scheduleListOCR(canvas,g,worker,still){
   for(let i=0;i<n;i++){let v=String(lines[i]||'').normalize('NFKC').trim();if(k===0||k===1||k===4||k===3)v=v.replace(/\s+/g,'');else v=v.replace(/(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g,'');rows[i][k]=v.replace(/[\r\n\t]/g,' ')}
  }
  // Retry essential cells when an aligned column result is missing or malformed.
- for(let i=0;i<n;i++)for(const [col,k,whitelist,valid] of [[0,0,'0123456789',v=>/^\d{3}[12]$/.test(v)],[2,1,'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ',v=>/^[A-Z0-9]{4,16}$/.test(v)],[3,2,'',v=>v.length>1]]){
+ for(let i=0;i<n;i++)for(const [col,k,whitelist,valid] of [[0,0,'0123456789',v=>/^\d{3}[12]$/.test(v)],[2,1,'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ',v=>/^[A-Z0-9]{4,16}$/.test(v)],[3,2,'',v=>v.length>1],[5,3,'',v=>/[\u3400-\u9fff]/.test(v)]]){
   if(!still())return '';if(valid(rows[i][k]))continue;const part=scheduleListColumn(canvas,{xs:g.xs,ys:g.ys.slice(i,i+2)},col);
   await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:whitelist});const {data}=await worker.recognize(part.canvas);if(!still())return '';
   let v=String(data.text||'').normalize('NFKC').trim().replace(/[\r\n\t]/g,' ');if(k!==2)v=v.replace(/\s+/g,'');if(valid(v))rows[i][k]=v;
