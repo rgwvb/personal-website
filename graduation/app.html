@@ -46,7 +46,7 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 }
 @media print{#dock,#backups,#mode,#importBox{display:none!important}}
 </style>
-<header><nav><a class="brand" href="#mine" onclick="event.preventDefault();page(0);window.scrollTo({top:0,behavior:'smooth'})" aria-label="返回總覽"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 12L16 6l12 6-12 6-12-6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 15v7c4 4 10 4 14 0v-7M28 12v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><h1>畢業進度管理系統</h1><small>學分與畢業門檻管理</small></span></a><div class="header-actions"><button class="header-import" onclick="page(3);$('importBox').scrollIntoView({block:'start',behavior:'smooth'})"><span aria-hidden="true">＋</span> 匯入資料</button><button class="print-button" onclick="window.print()">列印 / PDF</button></div></nav><div class="desktop-nav" aria-label="頁面導覽"><a href="#road" onclick="event.preventDefault();$('road').scrollIntoView({behavior:'smooth'})">總覽</a><a class="audit-nav" href="#audit" onclick="event.preventDefault();$('audit').scrollIntoView({behavior:'smooth'})">畢業門檻</a><a href="#courses" onclick="event.preventDefault();$('courses').scrollIntoView({behavior:'smooth'})">修課清單</a><a href="#minor" onclick="event.preventDefault();$('minor').scrollIntoView({behavior:'smooth'})">輔系進度</a><a href="#settings" onclick="event.preventDefault();$('settings').open=true;$('settings').scrollIntoView({behavior:'smooth'})">設定</a><a href="#studentHub" onclick="page(0);requestAnimationFrame(()=>$(&quot;studentHub&quot;).scrollIntoView({block:&quot;start&quot;}))" aria-label="學生管理">學生管理</a></div></header>
+<header><nav><a class="brand" href="#mine" onclick="event.preventDefault();page(0);window.scrollTo({top:0,behavior:'smooth'})" aria-label="返回總覽"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 12L16 6l12 6-12 6-12-6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 15v7c4 4 10 4 14 0v-7M28 12v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><h1>畢業進度管理系統</h1><small>學分與畢業門檻管理</small></span></a><div class="header-actions"><button class="header-import" onclick="page(3);$('importBox').scrollIntoView({block:'start',behavior:'smooth'})"><span aria-hidden="true">＋</span> 匯入資料</button><button class="print-button" onclick="window.print()">列印 / PDF</button></div></nav><nav class="desktop-nav" aria-label="主要功能"><button type="button" data-nav-page="0" onclick="page(0)">總覽</button><button type="button" data-nav-page="2" onclick="page(2)">課程</button><button type="button" data-nav-page="5" onclick="page(5)">學生管理</button><button type="button" data-nav-page="3" onclick="page(3)">匯入資料</button><button type="button" data-nav-page="8" onclick="page(8)">更多</button></nav></header>
 <style>
 #audit{margin:18px 0;overflow-wrap:anywhere}#audit [hidden]{display:none}#audit details{border-top:1px solid #e1e8f2;margin-top:15px;padding-top:6px}#audit summary,#estimate{color:#2258a7;font-weight:650}
 #checks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}#checks>div{padding:14px;background:#f1f6fc;border-radius:14px}#checks strong,#audit small{display:block}#checks strong small{display:inline}#checks progress{width:100%;accent-color:#098575;height:10px}
@@ -88,6 +88,7 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 <a href="https://acea.aeust.edu.tw/" target="_blank" rel="noopener noreferrer"><b>教務處與行事曆 ↗</b><small>選課、學籍、輔系公告</small></a>
 </div><small>公開資料由校方提供；請使用適用入學年度的規定核對。目前提供官方入口，未自動擷取或更新課程表，不會取得學生的校務帳號、密碼或成績。</small>
 </section>
+<section class="card" id="moreMenu" aria-labelledby="moreTitle"><h2 id="moreTitle">更多功能</h2><p>其他功能都保留在這裡，需要時再開啟。</p><div class="moreGrid"><button type="button" onclick="page(6)"><b>成績分析</b><small>各學期平均與 GPA</small></button><button type="button" onclick="page(1)"><b>輔系進度</b><small>輔系課程與學分</small></button><button type="button" id="moreAudit" onclick="page(4)"><b>畢業門檻</b><small>社會實踐與認列紀錄</small></button><button type="button" onclick="page(7)"><b>校方資料</b><small>課程查詢與規定</small></button><button type="button" onclick="page(9)"><b>學系與學分設定</b><small>調整學系和畢業目標</small></button></div></section>
 <style>
 #gradeAnalytics,#schoolSources{margin:18px 0}
 #gradeAnalytics .analyticsMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
@@ -474,6 +475,18 @@ main>.row:first-child{margin-bottom:15px}
 }
 @media screen and (max-width:360px){.brand h1{font-size:13px}.header-import{padding-inline:6px}#road{padding:14px}#hero{padding:17px}}
 @media print{.hero{background:#233d6c!important;box-shadow:none}.card{box-shadow:none}}
+@media print{#moreMenu{display:none!important}}
+@media screen{
+body:not([data-page="0"]) #road,body:not([data-page="0"]) main>.grid,body:not([data-page="1"]) #minor,body:not([data-page="2"]) #courses,body:not([data-page="3"]) #importBox,body:not([data-page="4"]) #audit,body:not([data-page="5"]) #studentHub,body:not([data-page="6"]) #gradeAnalytics,body:not([data-page="7"]) #schoolSources,body:not([data-page="7"]) #scope,body:not([data-page="8"]) #moreMenu,body:not([data-page="9"]) #settings{display:none!important}
+.desktop-nav button{padding:7px 15px;border:0;border-radius:8px;background:transparent;color:#566b84;font-weight:650;white-space:nowrap}
+.desktop-nav button:hover,.desktop-nav button.active{background:#eaf0fd;color:#2855bd}
+#moreMenu p{color:#60728a;margin:0 0 16px}
+.moreGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.moreGrid button{display:grid;gap:4px;text-align:left;padding:16px;border:1px solid #dfe7f2;background:#f8faff}
+.moreGrid button b{font-size:15px;color:#213957}.moreGrid button small{color:#60728a}
+}
+/* Keep older mobile visibility rules compatible with the new navigation. */
+@media screen and (max-width:780px){body[data-page="5"] #studentHub,body[data-page="6"] #gradeAnalytics,body[data-page="7"] #schoolSources,body[data-page="7"] #scope{display:block!important}.moreGrid{grid-template-columns:1fr}}
 </style><div id=dock role=navigation aria-label="學分功能"></div>
 <script>
 const gradScope=(()=>{try{return parent!==window&&parent.GraduationCloud?parent.GraduationCloud.scope():''}catch{return ''}})();
@@ -481,6 +494,7 @@ const gradStorage={getItem(k){return localStorage.getItem(gradScope+k)},setItem(
 const $=id=>document.getElementById(id),terms='一上 一下 二上 二下 三上 三下 四上 四下'.split(' '),cats=['基礎通識','核心通識','博雅通識','專業必修','專業選修','零學分課','輔系'],statusList=['未修','修習中','已通過','未通過','預排'],areas=['知識創新','公民素養','歷史文化','經典閱讀','科學與社會','哲學與道德思考','文學與藝術','生涯發展','專業選修','輔系必修','輔系選修','輔系待確認'],req=[12,8,8,58,42],esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const read=(k,f)=>{try{return JSON.parse(gradStorage.getItem(k))??f}catch{return f}}
 const custom=read('aeust-general',!read('hank113mine',null)&&(location.hash!=='#mine'||!!read('aeust-settings',null)||!!read('aeust-credits',null))),config=read('aeust-settings',{dept:'',year:115,goals:[0,0,0,0,0]})
+$('moreAudit').hidden=custom
 const mineKey=custom?'aeust-credits':'hank113mine',yr=custom?config.year:113
 if(custom){
  base.length=0
@@ -551,7 +565,7 @@ ${minors.map(x=>{let i=rows.indexOf(x);return `<article><span class=tag>${terms[
 <button onclick="addMinor()">＋ 新增輔系課程</button>`
 $('badge').textContent=demo?'模擬成績・非本人紀錄':'我的紀錄・手動輸入';
 $('hero').innerHTML=`<h2>${demo?'模擬成績':'我的紀錄'}　／　已通過計入學分</h2><div class=row><div class=big>${a.total} <span style="font-size:22px">/ ${total||"—"}</span></div><div class=circle style="background:conic-gradient(#79e1cf ${pct}%,#ffffff22 0)"><b>${pct}%</b></div></div><div class=stats><div><small>尚缺學分</small><b>${left} 學分</b></div><div><small>在修全過後</small><b>${b.total} 學分</b></div><div><small>零學分待修</small><b>${a.z} 門</b></div></div><div id=msg>博雅已涵蓋 ${a.b} 類（至少 2 類） · ${left||a.b<2||a.z?'尚有條件待完成':'學分已滿，另請核對畢業門檻，請向系辦確認'}</div>`
-if(custom)$('msg').textContent=total?'依自訂分類試算，超修不跨類計入。':'請先填寫上方學分設定。'
+if(custom)$('msg').textContent=total?'依自訂分類試算，超修不跨類計入。':'請先至「更多」填寫學系與學分設定。'
 $('bars').innerHTML='<div class=row><h2>分類進度</h2><small>🟦 已通過　🟩 在修可補</small></div>'+req.map((r,i)=>`<div class=row><b>${cats[i]}</b><small>${a.nums[i]} / ${r}　缺 ${r-a.nums[i]}</small></div><div class=bar><i style="width:${100*a.nums[i]/(r||1)}%"></i><em style="width:${100*(b.nums[i]-a.nums[i])/(r||1)}%"></em></div>`).join('')
 $('notice').textContent=custom?'':'尚缺核心類別：'+(areas.slice(0,4).filter((_,i)=>!rows.some(x=>x.g==i&&x.u>=2&&x.s==2)).join('、')||'無')+'。'
 let f=+$('filter').value
@@ -623,15 +637,23 @@ function commit(){
  if(!draft)return
  if(JSON.stringify(mine())!==JSON.stringify(draft.before)){previewData();$('report').textContent+=' 紀錄已變更，請重新確認。';return}
  try{gradStorage.setItem(mineKey,JSON.stringify(draft.data))}catch{$('report').textContent='儲存失敗，未匯入。';return}
- backup=draft;demo=false;history.replaceState(null,'','#mine');rows=draft.data;clearFilters();cancelImport();draw();$('undo').hidden=false;$('report').textContent='已合併 '+backup.count+' 筆，請查看下方個人紀錄。'
+ backup=draft;demo=false;history.replaceState(null,'','#mine');rows=draft.data;clearFilters();cancelImport();draw();$('undo').hidden=false;$('report').textContent='已合併 '+backup.count+' 筆，可至「課程」查看個人紀錄。'
 }
 function undoImport(){if(backup&&confirm('回到匯入前的個人紀錄？匯入後的修改也會復原。')){gradStorage.setItem(mineKey,JSON.stringify(backup.before));demo=false;clearFilters();load();backup=null;$('undo').hidden=true;cancelImport()}}
 
 const symbols=['M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z','M2 9L12 4L22 9L12 14ZM6 11V17Q12 22 18 17V11M22 9V16','M8 5H21M8 12H21M8 19H21M3 5H4M3 12H4M3 19H4','M12 16V3M6 9L12 3L18 9M3 15V21H21V15']
-symbols.push('M4 4H20V20H4ZM7 12L11 16L17 8');if(!custom)$('dock').style.gridTemplateColumns='repeat(5,1fr)';
-$('dock').innerHTML=['總覽','輔系','課程','匯入',...(custom?[]:['門檻'])].map((label,i)=>`<button onclick="page(${i})"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${symbols[i]}"/></svg>${label}</button>`).join('')
-function page(i){document.body.dataset.page=i;Array.from($('dock').children).forEach((b,j)=>{b.className=i===j?'active':'';b.setAttribute('aria-pressed',String(i===j))});if(i===3)$('importBox').open=true;window.scrollTo(0,0)}
-function addMinor(){if(window.innerWidth<=780)page(2);clearFilters();$('cat').value='6';$('kind').value=custom?'6':'9';$('more').open=true;draw();$('titleBox').focus()}
+const dockPages=[0,2,5,3,8],dockLabels=['總覽','課程','學生','匯入','更多'],dockIcons=[symbols[0],symbols[2],symbols[1],symbols[3],'M4 12H6M11 12H13M18 12H20'];
+$('dock').style.gridTemplateColumns='repeat(5,1fr)';
+$('dock').innerHTML=dockPages.map((target,i)=>`<button type="button" data-nav-page="${target}" onclick="page(${target})"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${dockIcons[i]}"/></svg>${dockLabels[i]}</button>`).join('')
+function page(i){
+ document.body.dataset.page=i;
+ const active=[0,2,5,3].includes(i)?i:8;
+ document.querySelectorAll('[data-nav-page]').forEach(button=>{const selected=Number(button.dataset.navPage)===active;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected))});
+ if(i===3)$('importBox').open=true;
+ if(i===9)$('settings').open=true;
+ window.scrollTo(0,0)
+}
+function addMinor(){page(2);clearFilters();$('cat').value='6';$('kind').value=custom?'6':'9';$('more').open=true;draw();$('titleBox').focus()}
 function backupFile(){
  let blob=new Blob([JSON.stringify({type:custom?'AEUST1':'HankCredits1',settings:custom?config:null,rows,audit:custom?undefined:audit,goal:Number(gradStorage.getItem(key()+'minorTarget'))||20})],{type:'application/json'})
  let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='AEUST-'+(demo?'Demo':'Credits')+'-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
@@ -754,7 +776,7 @@ const a=calc(false),future=calc(true).total,pct=total?+(a.total/total*100).toFix
 $('road').innerHTML=`<div class=row><h2>我能畢業了嗎？</h2><b class=verdict>${!total?'請先設定目標學分':a.total<total?'還差 '+(total-a.total)+' 學分':a.z?'尚缺零學分課程':'學分已滿，請確認系上門檻'}</b></div>
 <div class=roadline><b>主修學分　${a.total} / ${total||'—'}</b><b>${pct}%</b></div>
 <div class=track role=progressbar aria-label="主修學分" aria-valuenow="${a.total}" aria-valuemin="0" aria-valuemax="${total||1}"><i style="width:${pct}%"></i><i style="width:${100*(future-a.total)/(total||1)}%"></i></div>
-<small>${total?'在修全過後還差 '+(total-future)+' 學分 · 零學分待修 '+a.z+' 門。':''}通用版只試算自訂課程。電子系四類門檻請切換範本，兩版資料分開保留。</small><button onclick="toggleProfile()">切換至 113 電子系範本</button>`
+<small>${total?'在修全過後還差 '+(total-future)+' 學分 · 零學分待修 '+a.z+' 門。':''}通用版只試算自訂課程。電子系四類門檻請切換範本，兩版資料分開保留。</small>${!total?'<button onclick="page(9)">設定學系與學分</button> ':''}<button onclick="toggleProfile()">切換至 113 電子系範本</button>`
 }
 
 const socialIds={orientation:'socialOrientation',engagement:'socialEngagement',volunteer:'socialVolunteer',reflection:'socialReflection',course:'socialCourse',official:'socialOfficial'}

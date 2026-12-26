@@ -64,3 +64,17 @@ const assert=require('node:assert/strict'),H=require('./hub-core'),C=require('./
  assert.equal(H.decodeScheduleCodes('405.406[A.101教室]')[0].room,'A.101');
  console.log('PASS: all 8 synthetic OCR rows with mixed period punctuation, loose text, correct room, no guessing invalid codes');
 }
+
+{
+ const fs=require('node:fs'),vm=require('node:vm'),html=fs.readFileSync('app.html','utf8');
+ const start=html.indexOf('function page(i){'),end=html.indexOf('function addMinor()',start);
+ assert(start>=0&&end>start,'dashboard navigation must be available');
+ const buttons=[0,2,5,3,8,0,2,5,3,8].map(id=>({dataset:{navPage:String(id)},classList:{active:false,toggle(name,value){if(name==='active')this.active=value}},attributes:{},setAttribute(name,value){this.attributes[name]=value}}));
+ const fields={dock:{children:buttons.slice(5)},importBox:{open:false},settings:{open:false}};
+ const dataset=new Proxy({},{set(target,key,value){target[key]=String(value);return true}});
+ const context={document:{body:{dataset},querySelectorAll:()=>buttons},$:id=>fields[id],window:{scrollTo(){}}};vm.createContext(context);vm.runInContext(html.slice(start,end),context);
+ context.page(5);assert.equal(dataset.page,'5');assert(buttons.filter(b=>b.dataset.navPage==='5').every(b=>b.classList.active));assert(buttons.filter(b=>b.dataset.navPage!=='5').every(b=>!b.classList.active));
+ context.page(1);assert(buttons.filter(b=>b.dataset.navPage==='8').every(b=>b.classList.active));
+ context.page(3);assert.equal(fields.importBox.open,true);context.page(9);assert.equal(fields.settings.open,true);
+ console.log('PASS: dashboard navigation highlights primary and secondary sections and opens forms');
+}
