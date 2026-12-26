@@ -53,8 +53,19 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 #audit .row{flex-wrap:wrap;padding:9px 0}#logs .row,#crossList .row{border-bottom:1px solid #edf1f6}#proofForm{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}#proofForm>*{min-width:0;max-width:100%}#proofName{flex:1 1 230px}
 @media(max-width:780px){#checks{grid-template-columns:1fr 1fr}body:not([data-page="4"]) #audit{display:none}#proofForm>*{width:100%}}
 </style><main><div class=row><div><h2 style="font-size:19px;margin:0" id=profile></h2></div><button id=mode onclick="switchMode()"></button></div>
-<section class=card id=road aria-label="畢業進度表"></section>
-<div class=grid><div class="card hero" id=hero></div><div class=card id=bars></div></div>
+<div class=grid><div class="card hero" id=hero></div>
+<section class=card id=shortcuts aria-labelledby=shortcutsTitle><h2 id=shortcutsTitle>快捷功能</h2><div class=shortcut-grid>
+<button type=button onclick="page(2)"><span class=shortcut-icon aria-hidden=true><svg viewBox="0 0 24 24"><path d="M8 5h12M8 12h12M8 19h12M4 5h.1M4 12h.1M4 19h.1"/></svg></span>課程清單</button>
+<button type=button onclick="openHubShortcut('schedule')"><span class=shortcut-icon aria-hidden=true><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM5 9h14M8 2v4M16 2v4M8 13h3M8 17h3M14 13h2"/></svg></span>我的課表</button>
+<button type=button onclick="openHubShortcut('plans')"><span class=shortcut-icon aria-hidden=true><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h4M8 17h3M15 16l2 2 3-4"/></svg></span>選課規劃</button>
+<button type=button onclick="page(6)"><span class=shortcut-icon aria-hidden=true><svg viewBox="0 0 24 24"><path d="M4 20h16M6 17v-5h3v5M11 17V8h3v9M16 17V4h3v13"/></svg></span>成績分析</button>
+<button type=button onclick="page(3)"><span class=shortcut-icon aria-hidden=true><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg></span>匯入資料</button>
+<button type=button onclick="openHubShortcut('tasks')"><span class=shortcut-icon aria-hidden=true><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8l1 1 2-2M13 8h3M8 14l1 1 2-2M13 14h3"/></svg></span>待辦提醒</button>
+<button type=button onclick="openHubShortcut('portfolio')"><span class=shortcut-icon aria-hidden=true><svg viewBox="0 0 24 24"><path d="M4 5h6c1 0 2 1 2 2v12c0-1-1-2-2-2H4zM20 5h-6c-1 0-2 1-2 2v12c0-1 1-2 2-2h6zM7 9h2M15 9h2M7 12h2M15 12h2"/></svg></span>學習歷程</button>
+<button type=button onclick="page(7)"><span class=shortcut-icon aria-hidden=true><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5M5 10h14M6 10v8M10 10v8M14 10v8M18 10v8M4 20h16"/></svg></span>校方資料</button>
+<button type=button onclick="page(8)"><span class=shortcut-icon aria-hidden=true><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg></span>更多功能</button>
+</div></section>
+<section class=card id=road aria-label="畢業進度表"></section><div class=card id=bars></div></div>
 <section class="card" id="gradeAnalytics" aria-label="成績分析">
 <div class="row"><h2>成績分析</h2><span class="tag" id="analyticsMode"></span></div>
 <div id="analyticsResult" aria-live="polite"></div>
@@ -79,7 +90,7 @@ article div{min-width:0}#list article select,#minor article select:first-of-type
 <div class="hubActions"><button type="button" class="btn" id="hubImportSave" disabled>確認匯入勾選課程</button><button type="button" id="hubImportClose">關閉</button></div>
 </dialog>
 <section id="hubPrintReport"></section>
-<link rel="stylesheet" href="hub.css?v=6"><script src="hub-core.js?v=6"></script><script src="hub-ui.js?v=6"></script>
+<link rel="stylesheet" href="hub.css?v=6"><script src="hub-core.js?v=6"></script><script src="hub-ui.js?v=7"></script>
 <section class="card" id="schoolSources" aria-label="校方資料來源">
 <h2>校方資料與課程查詢</h2>
 <div class="schoolSourceGrid">
@@ -487,6 +498,47 @@ body:not([data-page="0"]) #road,body:not([data-page="0"]) main>.grid,body:not([d
 }
 /* Keep older mobile visibility rules compatible with the new navigation. */
 @media screen and (max-width:780px){body[data-page="5"] #studentHub,body[data-page="6"] #gradeAnalytics,body[data-page="7"] #schoolSources,body[data-page="7"] #scope{display:block!important}.moreGrid{grid-template-columns:1fr}}
+</style><style id="overview-refresh">
+@media screen{
+body{background:#f4f3f9}
+header{background:#27283e;border-color:#404158;backdrop-filter:none}
+.brand{color:#fff}
+.brand-mark{background:#6155b4;box-shadow:none}
+.brand small{color:#c9c9d8}
+.header-import{background:#7262cd;border-color:#7262cd;box-shadow:none}
+.header-import:hover{background:#6152b6}
+.desktop-nav{border-color:#42435a}
+.desktop-nav button{color:#d7d7e4}
+.desktop-nav button:hover,.desktop-nav button.active{background:#494473;color:#fff}
+#profile{color:#2c2d45}
+#mode{color:#5d50a7;border-color:#dedaf0}
+.hero{background:#292b43;box-shadow:0 8px 24px #292b431c}
+.hero:before,.hero:after{display:none}
+.card.hero h2{color:#d1cee8}
+.hero .row{flex-direction:row-reverse;gap:16px}
+.hero .big span,.hero small,#msg{color:#d2d0e3}
+.hero .circle b{background:#292b43}
+.hero .stats div{background:#ffffff0b;border-color:#ffffff20}
+#shortcuts{padding:23px}
+#shortcuts h2{margin-bottom:12px}
+.shortcut-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.shortcut-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:80px;padding:7px 2px;border:0;background:transparent;color:#2d3454;font-size:13px;font-weight:700;line-height:1.35}
+.shortcut-grid button:hover{background:#f4f2fb}
+.shortcut-icon{display:grid;place-items:center;width:47px;height:47px;border:1px solid #ded9f3;border-radius:12px;background:#f1eefc;color:#6152b4}
+.shortcut-grid button:nth-child(3n+2) .shortcut-icon{background:#fff5e7;border-color:#f0e2c8;color:#9c611c}
+.shortcut-grid button:nth-child(3n) .shortcut-icon{background:#eaf7f4;border-color:#cfe9e2;color:#237b6a}
+.shortcut-icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#dock button.active{background:#efecfc;color:#5f50b3}
+}
+@media screen and (min-width:981px){
+main{grid-template-columns:minmax(0,1.05fr) minmax(0,1.25fr)}
+#hero{grid-column:1}
+#shortcuts{grid-column:2;align-self:stretch;margin:0}
+#road{grid-column:1/-1}
+}
+@media screen and (min-width:781px) and (max-width:980px){#road,#bars{grid-column:1/-1}}
+@media screen and (max-width:360px){#shortcuts{padding:15px}.shortcut-grid{gap:4px}.shortcut-grid button{font-size:12px}}
+@media print{#shortcuts{display:none!important}}
 </style><div id=dock role=navigation aria-label="學分功能"></div>
 <script>
 const gradScope=(()=>{try{return parent!==window&&parent.GraduationCloud?parent.GraduationCloud.scope():''}catch{return ''}})();
@@ -564,7 +616,7 @@ $('minor').innerHTML=`<div class=row><b>主修　含預排全過後 ${all} / ${t
 ${minors.map(x=>{let i=rows.indexOf(x);return `<article><span class=tag>${terms[x.t]}</span><div><b>${esc(x.n)}</b><small>${esc(x.code||'手動新增')} · ${x.u} 學分${x.mid?' · 期中 '+esc(x.mid):''}</small></div><select aria-label="輔系認列" onchange="rows[${i}].im=this.value;update()">${['必修','選修','待確認'].map(k=>'<option '+(kindOf(x)==k?'selected':'')+'>'+k+'</option>').join('')}</select><select aria-label="輔系修課狀態" class=s${x.s} onchange="rows[${i}].s=+this.value;update()">${opts(statusList,x.s)}</select></article>`}).join('')||'<p>還沒有輔系課程。可匯入成績單或在下方新增。</p>'}
 <button onclick="addMinor()">＋ 新增輔系課程</button>`
 $('badge').textContent=demo?'模擬成績・非本人紀錄':'我的紀錄・手動輸入';
-$('hero').innerHTML=`<h2>${demo?'模擬成績':'我的紀錄'}　／　已通過計入學分</h2><div class=row><div class=big>${a.total} <span style="font-size:22px">/ ${total||"—"}</span></div><div class=circle style="background:conic-gradient(#79e1cf ${pct}%,#ffffff22 0)"><b>${pct}%</b></div></div><div class=stats><div><small>尚缺學分</small><b>${left} 學分</b></div><div><small>在修全過後</small><b>${b.total} 學分</b></div><div><small>零學分待修</small><b>${a.z} 門</b></div></div><div id=msg>博雅已涵蓋 ${a.b} 類（至少 2 類） · ${left||a.b<2||a.z?'尚有條件待完成':'學分已滿，另請核對畢業門檻，請向系辦確認'}</div>`
+$('hero').innerHTML=`<h2>${demo?'模擬成績':'我的紀錄'}　／　已通過計入學分</h2><div class=row><div class=big>${a.total} <span style="font-size:22px">/ ${total||"—"}</span></div><div class=circle style="background:conic-gradient(#aa96fa ${pct}%,#ffffff22 0)"><b>${pct}%</b></div></div><div class=stats><div><small>尚缺學分</small><b>${left} 學分</b></div><div><small>在修全過後</small><b>${b.total} 學分</b></div><div><small>零學分待修</small><b>${a.z} 門</b></div></div><div id=msg>博雅已涵蓋 ${a.b} 類（至少 2 類） · ${left||a.b<2||a.z?'尚有條件待完成':'學分已滿，另請核對畢業門檻，請向系辦確認'}</div>`
 if(custom)$('msg').textContent=total?'依自訂分類試算，超修不跨類計入。':'請先至「更多」填寫學系與學分設定。'
 $('bars').innerHTML='<div class=row><h2>分類進度</h2><small>🟦 已通過　🟩 在修可補</small></div>'+req.map((r,i)=>`<div class=row><b>${cats[i]}</b><small>${a.nums[i]} / ${r}　缺 ${r-a.nums[i]}</small></div><div class=bar><i style="width:${100*a.nums[i]/(r||1)}%"></i><em style="width:${100*(b.nums[i]-a.nums[i])/(r||1)}%"></em></div>`).join('')
 $('notice').textContent=custom?'':'尚缺核心類別：'+(areas.slice(0,4).filter((_,i)=>!rows.some(x=>x.g==i&&x.u>=2&&x.s==2)).join('、')||'無')+'。'
@@ -652,6 +704,10 @@ function page(i){
  if(i===3)$('importBox').open=true;
  if(i===9)$('settings').open=true;
  window.scrollTo(0,0)
+}
+function openHubShortcut(name){
+ if(typeof window.HubUI?.openTab!=='function'||!window.HubUI.openTab(name)){alert('學生管理暫時無法載入，請重新整理後再試。');return}
+ page(5)
 }
 function addMinor(){page(2);clearFilters();$('cat').value='6';$('kind').value=custom?'6':'9';$('more').open=true;draw();$('titleBox').focus()}
 function backupFile(){

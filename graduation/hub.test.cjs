@@ -67,6 +67,8 @@ const assert=require('node:assert/strict'),H=require('./hub-core'),C=require('./
 
 {
  const fs=require('node:fs'),vm=require('node:vm'),html=fs.readFileSync('app.html','utf8');
+ const overview=html.slice(html.indexOf('<div class=grid><div class="card hero"'),html.indexOf('<section class="card" id="gradeAnalytics"'));
+ assert(overview.indexOf('id=hero')>=0&&overview.indexOf('id=hero')<overview.indexOf('id=shortcuts')&&overview.indexOf('id=shortcuts')<overview.indexOf('id=road')&&overview.indexOf('id=road')<overview.indexOf('id=bars'),'overview must show the credit summary and shortcuts before graduation conditions');
  const start=html.indexOf('function page(i){'),end=html.indexOf('function addMinor()',start);
  assert(start>=0&&end>start,'dashboard navigation must be available');
  const buttons=[0,2,5,3,8,0,2,5,3,8].map(id=>({dataset:{navPage:String(id)},classList:{active:false,toggle(name,value){if(name==='active')this.active=value}},attributes:{},setAttribute(name,value){this.attributes[name]=value}}));
@@ -76,5 +78,20 @@ const assert=require('node:assert/strict'),H=require('./hub-core'),C=require('./
  context.page(5);assert.equal(dataset.page,'5');assert(buttons.filter(b=>b.dataset.navPage==='5').every(b=>b.classList.active));assert(buttons.filter(b=>b.dataset.navPage!=='5').every(b=>!b.classList.active));
  context.page(1);assert(buttons.filter(b=>b.dataset.navPage==='8').every(b=>b.classList.active));
  context.page(3);assert.equal(fields.importBox.open,true);context.page(9);assert.equal(fields.settings.open,true);
+ let opened='',errors=0;context.window.HubUI={openTab:name=>{opened=name;return true}};context.alert=()=>errors++;
+ context.openHubShortcut('tasks');assert.equal(opened,'tasks');assert.equal(dataset.page,'5');
+ context.window.HubUI={};context.openHubShortcut('schedule');assert.equal(errors,1);assert.equal(dataset.page,'5');
+ context.window.HubUI={openTab:()=>false};context.openHubShortcut('unknown');assert.equal(errors,2);
  console.log('PASS: dashboard navigation highlights primary and secondary sections and opens forms');
+}
+
+{
+ const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync('hub-ui.js','utf8');
+ const start=source.indexOf('function openTab('),end=source.indexOf('\nfunction formField(',start);
+ assert(start>=0&&end>start,'student shortcut navigation must be available');
+ let renders=0;const context={views:{schedule(){},tasks(){}},storage:{},state:{},tab:'schedule',$:()=>({}),toast(){},render(){renders++}};vm.createContext(context);vm.runInContext(source.slice(start,end),context);
+ assert.equal(context.openTab('tasks'),true);assert.equal(context.tab,'tasks');assert.equal(renders,1);
+ assert.equal(context.openTab('tasks'),true);assert.equal(renders,1,'reopening the current tab must preserve its contents');
+ assert.equal(context.openTab('__proto__'),false);context.storage=null;assert.equal(context.openTab('schedule'),false);assert.equal(renders,1);
+ console.log('PASS: student shortcuts open valid tabs without discarding the active view');
 }
