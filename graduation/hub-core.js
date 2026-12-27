@@ -101,7 +101,7 @@ function scheduleSourceTerms(raw){
 function decodeScheduleCodes(value){
  // Period separators often become dots, middle dots or spaces during OCR.
  // Repair only between complete three-digit codes; leave room punctuation untouched.
- const s=norm(value).replace(/([1-7]\d{2})\s*[.。·•:：]+\s*(?=[1-7]\d{2}(?!\d))/g,'$1,').replace(/([1-7]\d{2})\s+(?=[1-7]\d{2}(?!\d))/g,'$1,').replace(/\s+/g,'').replace(/[，、；;]/g,',').replace(/[【〔(]/g,'[').replace(/[】〕)]/g,']');
+ const s=norm(value).replace(/[【〔(]/g,'[').replace(/[】〕)]/g,']').split(/(\[[^\]]*\])/g).map((part,i)=>i%2?part.replace(/\s+/g,''):part.replace(/([1-7]\d{2})\s*[.。·•:：]+\s*(?=[1-7]\d{2}(?!\d))/g,'$1,').replace(/([1-7]\d{2})\s+(?=[1-7]\d{2}(?!\d))/g,'$1,').replace(/\s+/g,'').replace(/[，、；;]/g,',')).join('');
  if(!s)return null;
  const result=[];let rest=s;
  while(rest){const m=rest.match(/^([1-7]\d{2}(?:,[1-7]\d{2})*)(?:\[([^\]]+)\])?(?:,|$)/);
@@ -173,6 +173,23 @@ function parseSchedule(raw,{term='',allowPeriod=false,courses=[]}={}){
 function scheduleKey(r){return JSON.stringify([sameName(r.name),norm(r.term),r.day,r.start,r.end])}
 function mergeSchedule(existing,candidates,makeId){const seen=new Set(existing.map(scheduleKey)),added=[];let duplicates=0;for(const r of candidates){if(!checks.schedule(r)||!str(r.name,160)||!r.name.trim())throw Error('請核對課程欄位及開始／結束時間');const k=scheduleKey(r);if(seen.has(k)){duplicates++;continue}seen.add(k);added.push({...r,id:makeId()})}if(existing.length+added.length>250)throw Error('課表最多 250 個時段，請先整理既有紀錄');return {schedule:[...existing,...added],added:added.length,duplicates}}
 
+// Display-only period reference. Evening/lunch labels are user-provided; OCR mapping remains unchanged.
+const weekPeriods=[...periods.slice(1).map((v,i)=>({label:'第 '+(i+1)+' 節',start:v[0],end:v[1]})),{label:'第 16 節（午間）',start:'12:10',end:'13:00'},...[
+ ['18:30','19:15'],['19:15','20:00'],['20:10','20:55'],['20:55','21:40'],['21:40','22:25']
+].map((v,i)=>({label:'第 '+(i+11)+' 節',start:v[0],end:v[1]}))].sort((a,b)=>a.start.localeCompare(b.start));
+const planPrefix='規劃/';
+function scheduleTerm(label,planned=false){return (planned?planPrefix:'')+String(label).trim()}
+function timetableRows(records){
+ const rows=weekPeriods.map(p=>({...p}));
+ const overlaps=(a,b)=>a.start<b.end&&b.start<a.end;
+ for(const r of records)if(!rows.some(p=>overlaps(p,r)))rows.push({label:'自訂時間',start:r.start,end:r.end});
+ return rows.sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end)).map(p=>({...p,days:Array.from({length:7},(_,d)=>records.filter(r=>r.day===d+1&&overlaps(p,r)))}));
+}
+function scheduleCredits(records,courses){
+ const unique=new Map();for(const r of records)if(!unique.has(sameName(r.name)))unique.set(sameName(r.name),r.name);
+ const items=[...unique].map(([key,name])=>{const matches=courses.filter(c=>[c.name,c.n,c.actual].some(v=>v&&sameName(v)===key));const cr=matches.length===1?(matches[0].credits??matches[0].u):null;return {name,credits:Number.isFinite(cr)&&cr>=0?cr:null}});
+ return {items,credits:items.reduce((n,r)=>n+(r.credits??0),0),unknown:items.filter(r=>r.credits===null).length};
+}
 // OCR grid reconstruction only when weekday and explicit time anchors are visible.
 // No guessed column/row labels, no hidden information; user must review candidates.
 function ocrScheduleGrid(blocks){
@@ -201,6 +218,6 @@ function ocrScheduleGrid(blocks){
  return cells.some(row=>row.some(ws=>ws.length))?text:'';
 }
 
-const api={scheduleListGeometry,scheduleSourceTerms,decodeScheduleCodes,ocrScheduleGrid,parseSchedule,mergeSchedule,empty,validate,conflicts,planEstimate,requiredScore,averageNeeded,kinds};
+const api={weekPeriods,planPrefix,scheduleTerm,timetableRows,scheduleCredits,scheduleListGeometry,scheduleSourceTerms,decodeScheduleCodes,ocrScheduleGrid,parseSchedule,mergeSchedule,empty,validate,conflicts,planEstimate,requiredScore,averageNeeded,kinds};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.HubCore=api;
 })(typeof window==='undefined'?globalThis:window);
