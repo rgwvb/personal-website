@@ -132,7 +132,7 @@ const assert=require('node:assert/strict'),H=require('./hub-core'),C=require('./
  const esc=v=>String(v).replace(/[<>&"]/g,'_');
  const ctx={C:H,Intl,Date,days:['一','二','三','四','五','六','日'],context:()=>({year:116,rows:[{n:'測試甲',u:3,t:0,s:2}]}),state:{schedule:[a,b,c,future],plans:[]},$:()=>null,esc,preferredTerm:'116-1',head:()=>'',btn:()=>'',metrics:entries=>JSON.stringify(entries),list:items=>items.join(''),line:(_k,r)=>r.name,note:()=>''};
  vm.createContext(ctx);vm.runInContext(src.slice(begin,end)+'\nthis.renderSchedule=schedule;',ctx);
- const html=ctx.renderSchedule();assert.match(html,/weekTable/);assert.match(html,/3 學分/);assert.match(html,/data-hub-action="slot:1:/);assert.match(html,/data-hub-action="edit:schedule:a"/);
+ const html=ctx.renderSchedule();assert.match(html,/weekTable/);assert.match(html,/3 學分/);assert.match(html,/rowspan="2"/);assert.equal((html.match(/data-hub-action="edit:schedule:a"/g)||[]).length,1);assert.match(html,/更多設定/);assert.match(html,/課程明細與刪除/);assert.match(html,/data-hub-action="slot:1:/);assert.match(html,/data-hub-action="edit:schedule:a"/);
  const planned=vm.runInContext("scheduleMode=true;scheduleSelection='規劃/116-1';schedule()",ctx);assert.match(planned,/edit:schedule:d/);assert.doesNotMatch(planned,/edit:schedule:a/);
  const daily=vm.runInContext("scheduleView='list';scheduleFilter='day';scheduleDay=1;schedule()",ctx);assert.doesNotMatch(daily,/weekTable/);assert.match(daily,/每日課程/);
  const shell=fs.readFileSync('index.html','utf8');assert(shell.indexOf('<iframe id="app"')<shell.indexOf('<section id="cloud"'));

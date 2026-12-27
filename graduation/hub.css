@@ -54,27 +54,58 @@
 @media(max-width:780px){#hubScheduleImport{padding:13px}#hubScheduleImport .hubForm{grid-template-columns:1fr}}
 @media print{#hubScheduleImport{display:none!important}}
 
-/* Weekly timetable: existing technology palette, independent of reference-site styling. */
-.weekControls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
-.weekControls label{display:flex;align-items:center;gap:6px}
-.weekSwitch{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--line,#dce6ef);border-radius:12px}
-.weekChoice[aria-pressed=true]{background:#226a99;color:white;border-color:#54c8f4}
-.weekDetails{border:1px solid var(--line,#dce6ef);padding:10px 12px;border-radius:10px;margin:10px 0}
-.weekCredit{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line,#dce6ef)}
-.weekStatus{padding:12px;border:1px solid #287e85;background:#113339;color:#a6f5ea;border-radius:10px;margin:12px 0}
-.weekWrap{overflow:auto;max-width:100%;position:relative}
-.weekTable{width:100%;min-width:780px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12px}
+/* Compact timetable workspace. */
+.hubNavigation{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #e4e9ef;padding-bottom:10px;margin-bottom:16px}
+#studentHub .hubNavigation .hubTabs{padding:0;gap:4px;min-width:0;flex:1}
+#studentHub .hubNavigation .hubTabs button{border:0;background:transparent;color:#526275;padding:7px 12px;min-height:36px}
+#studentHub .hubNavigation .hubTabs button[aria-selected=true]{background:#eaf0f8;color:#244e82;border:0}
+#hubMoreNav{max-width:140px;font-size:13px;padding:8px}
+#hubStatus:empty{display:none}
+.scheduleWorkspace{--week-border:#e1e6ed;--week-muted:#627388;--week-accent:#315f9e;color:#1d2939}
+.scheduleTitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:5px 0 14px;flex-wrap:wrap}
+.scheduleTitle h3{font-size:23px;line-height:1.3;margin:0 0 5px;font-weight:700;letter-spacing:-.03em}
+.scheduleSummary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--week-muted);font-size:12px}
+.scheduleSummary b{color:#1d2939;font-size:15px}
+.scheduleConflict{color:#a33d38}
+.scheduleActions,.scheduleToolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.scheduleActions button{padding:8px 14px;min-height:40px}
+.scheduleToolbar{padding:10px 0;border-block:1px solid var(--week-border);gap:10px}
+.scheduleToolbar .termPicker{margin:0;gap:7px;font-size:12px;color:var(--week-muted)}
+.scheduleToolbar select{padding:7px 9px;min-height:36px}
+.weekSwitch{display:flex;gap:2px;background:#eef2f6;padding:3px;border-radius:8px}
+.weekSwitch button.weekChoice{background:transparent;border:0;font-size:12px;padding:7px 10px;min-height:32px;color:#657489;white-space:nowrap;border-radius:6px;box-shadow:none}
+.weekSwitch button.weekChoice[aria-pressed=true]{background:#fff;color:#244e82;box-shadow:0 1px 3px #24374c1a}
+.viewSwitch{margin-left:auto}
+.weekOptions{margin:0;position:relative}
+.weekOptions>summary{font-size:13px;min-height:38px;padding:7px 9px;color:#526275}
+.weekOptionsPanel{padding:12px;background:#f7f9fc;border:1px solid #dce3eb;border-radius:10px;position:absolute;right:0;top:100%;z-index:5;width:290px;max-width:82vw;box-shadow:0 8px 22px #22364c14}
+.weekOptionsPanel label{display:flex;gap:5px;justify-content:flex-start;margin:8px 0}
+.weekOptionChecks{display:flex;flex-wrap:wrap;gap:8px}
+.weekOptionChecks input{width:16px;height:16px}
+.weekCreditDetails{margin:8px 0;font-size:13px}
+.weekCredit{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--week-border)}
+.scheduleNotice{display:flex;align-items:center;gap:7px;color:#526275;font-size:13px;padding:11px 0 4px}
+.scheduleDot{width:7px;height:7px;border-radius:50%;background:#719c88;flex:none}
+.scheduleNotice button{margin-left:auto;padding:4px 8px;font-size:12px}
+.weekWrap{overflow:auto;max-width:100%;position:relative;margin:8px 0;border-color:var(--week-border)}
+.weekTable{width:100%;min-width:700px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12px}
 .weekTable.single{min-width:0}
-.weekTable th,.weekTable td{padding:5px;border-right:1px solid var(--line,#dce6ef);border-bottom:1px solid var(--line,#dce6ef);vertical-align:top;text-align:center}
-.weekTable th{background:#182744;color:#bfdeff;font-weight:600}
-.weekTable th:first-child{width:92px;position:sticky;left:0;z-index:2}
-.weekTable th.today{background:#234366;color:#9af5ff}
-.weekTable th small,.weekCourse small{display:block;font-size:11px;line-height:1.3;margin-top:3px}
-.weekTable td{height:56px}
-.weekTable td button.weekAdd,.weekTable td button.weekCourse{width:100%;min-width:0;min-height:46px;margin:0;white-space:normal;padding:6px;overflow-wrap:anywhere}
-.weekTable td button.weekAdd{border:1px dashed transparent;background:transparent;color:#7f9ab9;font-size:19px}
-.weekTable td button.weekAdd:hover,.weekTable td button.weekAdd:focus-visible{border-color:#58b8df;background:#162c48;color:#b5eeff}
-.weekTable td button.weekCourse{display:block;text-align:left;background:#193654;border:1px solid #376e95;color:#edf7ff;border-left:3px solid #56cde9;margin-bottom:3px}
-.weekTable td button.weekCourse.collision{background:#562c31;border-color:#e38574;color:#ffe5d9}
+.weekTable th,.weekTable td{padding:4px;border-right:1px solid var(--week-border);border-bottom:1px solid var(--week-border);vertical-align:top;text-align:center}
+.weekTable th{background:#f4f6f9;color:#536477;font-weight:600}
+.weekTable thead th{padding:12px 4px;font-size:13px}
+.weekTable th:first-child{width:76px;position:sticky;left:0;z-index:2}
+.weekTable th.today{background:#e9f0fb;color:#315f9e}
+.weekTable th small,.weekCourse small{display:block;font-size:10px;line-height:1.35;margin-top:3px;color:inherit;opacity:.78}
+.weekTable th b{font-size:11px}
+.weekTable td{height:46px;background:white}
+.weekTable td[rowspan]{vertical-align:top;background:#e8f0fa;padding:0;border-left:3px solid #6e94c5}.weekTable td[rowspan] button.weekCourse{border-left:0;background:transparent;margin:0;border-radius:0;padding:8px}
+.weekTable td button.weekAdd,.weekTable td button.weekCourse{width:100%;min-width:0;min-height:38px;margin:0;white-space:normal;padding:5px;overflow-wrap:anywhere;box-shadow:none}
+.weekTable td button.weekAdd{border:0;background:transparent;color:#a5b2bf;font-size:16px;font-weight:400}
+.weekTable td button.weekAdd:hover,.weekTable td button.weekAdd:focus-visible{background:#edf3f9;color:#315f9e}
+.weekTable td button.weekCourse{display:block;text-align:left;background:#e8f0fa;border:0;color:#244e82;border-left:3px solid #6e94c5;border-radius:6px;padding:7px;margin-bottom:3px}
+.weekTable td button.weekCourse.collision{background:#fce9e5;border-color:#bd6858;color:#953c30}
+.weekTable td[rowspan] button.weekCourse.collision{background:#fce9e5;color:#953c30}.scheduleList{margin:8px 0;font-size:13px}
+.scheduleList>summary{color:#526275}
 .weekMobile{display:none}
-@media(max-width:780px){.weekMobile{display:block}.weekControls{gap:6px}.weekChoice{min-height:42px}.weekTable th:first-child{width:82px}}
+@media(max-width:780px){.hubNavigation{gap:4px}.hubNavigation #hubMoreNav{max-width:104px;padding:6px}.hubNavigation .hubTabs button{padding:6px!important;font-size:12px}.scheduleTitle h3{font-size:20px}.scheduleToolbar{gap:5px}.viewSwitch{margin-left:0}.weekOptions{margin-left:auto}.weekMobile{display:block}.weekTable th:first-child{width:68px}.scheduleSummary{gap:7px}}
+@media print{.scheduleToolbar,.scheduleActions,.scheduleList,.weekMobile,.hubNavigation{display:none!important}}
