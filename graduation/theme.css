@@ -1,0 +1,163 @@
+/* Shared tech theme. Screen only, so printed reports stay light.
+   The :root prefix outranks the older page styles regardless of load order. */
+@media screen{
+:root{color-scheme:dark;--bg:#070b18;--surface:#101830;--raised:#141f3b;--line:#27365f;--text:#e6ecff;--muted:#96a7d0;--cyan:#38dcff;--violet:#8b7bff;--good:#34e3b0;--warn:#ffc46b;--bad:#ff8fa3;--link:#72d6ff;--grad:linear-gradient(120deg,#5a49dc,#1572c4);--glow:linear-gradient(90deg,#38dcff,#8b7bff)}
+
+:root body{--line:#27365f;--ink:var(--text);--subtle:var(--muted);--panel:var(--surface);--accent:var(--cyan);--c:#4a8dff;--light:#1a2750;--dark:#101830;color:var(--text);background-color:var(--bg);background-image:radial-gradient(ellipse 70% 40% at 85% -5%,#2a3fb05c,transparent),radial-gradient(ellipse 60% 35% at 0 0,#0f7d9c38,transparent),linear-gradient(#6c8cff0d 1px,transparent 1px),linear-gradient(90deg,#6c8cff0d 1px,transparent 1px);background-size:auto,auto,32px 32px,32px 32px}
+:root h1,:root h2,:root h3,:root h4,:root .card h2,:root #profile{color:var(--text)}
+:root small,:root .muted,:root footer,:root #road>.row>div>small,:root #bars .row small,:root .steps>div small,:root .brand small{color:var(--muted)}
+:root a{color:var(--link)}
+
+:root button,:root input:not([type=checkbox]):not([type=radio]):not([type=range]),:root select,:root textarea{background-color:var(--raised);color:var(--text);border-color:#31426f}
+/* The page-wide flex form rule stretched the dialog buttons and checkbox. */
+:root #hubForm{display:block}
+:root #hubForm input[type=checkbox]{width:22px;height:22px;min-height:22px;justify-self:start}
+:root input::placeholder,:root textarea::placeholder{color:#7f90b8}
+:root button:hover{background-color:#1c2a52;border-color:#4a8dff;box-shadow:0 0 12px #38dcff26}
+:root input:focus,:root select:focus,:root textarea:focus{border-color:var(--cyan)}
+:root button:focus-visible,:root input:focus-visible,:root select:focus-visible,:root textarea:focus-visible,:root summary:focus-visible,:root a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+:root button.btn,:root button.primary,:root .header-import,:root .header-import:hover,:root button.btn:hover,:root button.primary:hover,:root #studentHub .hubTabs button[aria-selected=true]{background:var(--grad);border-color:#5c8fff;color:#fff;box-shadow:0 0 16px #3b6cff55}
+:root summary{color:#a9d8ff}
+:root input[type=file]::file-selector-button{background:#1d2b55;color:#bfe6ff}
+:root pre{color:#cbd8fa}
+
+:root .card{background:var(--glow) top/100% 1px no-repeat,linear-gradient(160deg,#141f3cf2,#0c1327f2);border:1px solid var(--line);color:var(--text);box-shadow:0 12px 32px #0006,inset 0 1px 0 #ffffff0a}
+:root .tag{background:#182750;color:#a9e4ff;border:1px solid #2f4a86}
+
+/* App shell header and navigation */
+:root header{background:#090e1ef0;border-bottom:1px solid #2b3d6e;box-shadow:0 1px 0 #38dcff33,0 10px 30px #0007;backdrop-filter:blur(14px)}
+:root .brand,:root .brand h1{color:#fff}
+:root .brand-mark,:root .privacy-brand img{background:var(--grad);box-shadow:0 0 18px #38dcff66}
+:root .desktop-nav{border-color:#22305a}
+:root .desktop-nav button{background:transparent;color:#a9b8de}
+:root .desktop-nav button:hover,:root .desktop-nav button.active{background:#16244a;color:#72e4ff;box-shadow:inset 0 -2px 0 var(--cyan)}
+:root #mode{background:var(--raised);border-color:#31426f;color:#b9c9ff}
+:root #dock{background:#090e1ef5;border-color:#2b3d6e;box-shadow:0 -8px 28px #0008}
+:root #dock button{background:transparent;color:#8fa0c8;border:0}
+:root #dock button.active{background:#16244a;color:#72e4ff;box-shadow:inset 0 0 0 1px #38dcff66,0 0 16px #38dcff33}
+
+/* Overview */
+:root .hero{background:radial-gradient(ellipse at 90% 0,#3453d666,transparent 55%),radial-gradient(ellipse at 0 100%,#0e8fb044,transparent 55%),#0d1530;border:1px solid #3a56a8;box-shadow:0 0 0 1px #38dcff14,0 0 32px #3150d040}
+:root .card.hero h2{color:#8fdcff;letter-spacing:.08em}
+:root .hero .big{color:#fff;text-shadow:0 0 24px #38dcff88}
+:root .hero .big span,:root .hero small,:root #msg{color:#b4c4ee}
+:root .hero .circle{box-shadow:0 0 26px #38dcff55}
+:root .hero .circle b{background:#0b1229;color:#fff;box-shadow:inset 0 0 18px #38dcff33}
+:root .hero .stats div{background:#ffffff0a;border-color:#6f93ff40}
+:root #msg{border-color:#6f93ff30}
+
+:root .shortcut-grid button{background:transparent;color:var(--text)}
+:root .shortcut-grid button:hover{background:#18264c}
+:root .shortcut-grid button:nth-child(n) .shortcut-icon{background:linear-gradient(145deg,#19284f,#0e1732)}
+:root .shortcut-grid button .shortcut-icon{border:1px solid #38dcff66;color:var(--cyan);box-shadow:0 0 14px #38dcff2e,inset 0 0 12px #38dcff1f}
+:root .shortcut-grid button:nth-child(3n+2) .shortcut-icon{border-color:#8b7bff80;color:#b5aaff;box-shadow:0 0 14px #8b7bff38,inset 0 0 12px #8b7bff24}
+:root .shortcut-grid button:nth-child(3n) .shortcut-icon{border-color:#34e3b070;color:var(--good);box-shadow:0 0 14px #34e3b02e,inset 0 0 12px #34e3b01f}
+
+:root #road{background:var(--glow) top/100% 1px no-repeat,linear-gradient(160deg,#141f3cf2,#0c1327f2);border-color:var(--line)}
+:root #road .verdict{background:#2c2312;border:1px solid #80632b;color:#ffd58f}
+:root #road .verdict.yes{background:#0e2e29;border-color:#2b8069;color:#76f2cc}
+:root .roadline>b:last-child{color:var(--cyan);text-shadow:0 0 18px #38dcff66}
+:root .track,:root .bar,:root #bars .bar{background:#1b2748}
+:root .track i:first-child,:root .bar i{background:var(--glow);box-shadow:0 0 10px #38dcff99}
+:root .track i+i,:root .bar em{background:var(--good)}
+:root .steps>div{background:#121c38;border-color:var(--line)}
+:root .steps>div i{background:#34467a}
+:root .steps .passed{background:#0e2730;border-color:#23695c}
+:root .steps .passed i{background:var(--good);box-shadow:0 0 8px #34e3b099}
+:root .steps .wait{background:#261f16;border-color:#6d5528}
+:root .steps .wait i{background:var(--warn)}
+:root #road details,:root #audit details,:root #analyticsMethod{border-color:var(--line)}
+:root #road>button,:root #road .roadline>button{background:#16244a;border-color:#33498a;color:#a9e4ff}
+
+/* Courses, lists and records */
+:root article,:root #list article,:root #minor article,:root #logs .row,:root #crossList .row,:root .analyticsTerm{border-color:#22305a}
+:root #list article:nth-child(even){background:#ffffff05}
+:root #list article:hover,:root #minor article:hover{background:#38dcff0f}
+:root article button{color:var(--muted)}
+:root article select{background:var(--raised);color:var(--text)}
+:root article select.s1{background:#132b55;color:#9fd0ff;border-color:#2f5da6}
+:root article select.s2{background:#0e2e29;color:#76f2cc;border-color:#2b8069}
+:root article select.s3{background:#35161f;color:#ffa6b7;border-color:#853447}
+:root button.clearAll,:root button.clearAll:hover,:root #list article button{background:#33141e;border-color:#7c3044;color:#ffa6b7}
+:root #scope{background:#111a33;color:#b4c4ee}
+:root #scope b{color:var(--text)}
+:root #minor .stats div{background:#121c38;border:1px solid var(--line)}
+:root #minor h2,:root #crossSummary,:root .crossDirection{color:var(--good)!important}
+:root #minor .bar i[style]{background:var(--good)!important}
+:root #importBox>summary{color:#a9d8ff!important}
+:root #minor hr{border-color:var(--line)!important}
+
+/* Analytics, sources and more menu */
+:root .analyticsMetrics>div,:root .analyticsHint,:root .schoolSourceGrid a,:root .moreGrid button{background:#121c38;border:1px solid var(--line)}
+:root .analyticsMetrics b{color:#bfeaff;text-shadow:0 0 16px #38dcff55}
+:root .analyticsHint,:root #analyticsMethod p,:root #moreMenu p{color:#b4c4ee}
+:root .analyticsTerm progress,:root #checks progress,:root .socialRows progress{accent-color:var(--cyan)}
+:root .schoolSourceGrid a{color:var(--link)}
+:root .schoolSourceGrid a small,:root .moreGrid button small{color:var(--muted)}
+:root .moreGrid button b{color:var(--text)}
+:root .moreGrid button:hover,:root .schoolSourceGrid a:hover{border-color:var(--cyan);box-shadow:0 0 16px #38dcff33}
+
+/* Graduation audit and imports */
+:root #checks>div,:root .socialRows>div{background:#121c38;border:1px solid var(--line)}
+:root #checks strong,:root #gradeReviewStatus,:root #batchDrop label,:root #socialDrop label{color:#a9e4ff}
+:root #audit summary,:root #estimate,:root #road summary{color:#a9d8ff}
+:root .social-pass{color:var(--good)}
+:root .social-wait{color:var(--warn)}
+:root #batchImport,:root #socialImport,:root #gradeReview,:root #socialReview{background:#0d152d;border-color:var(--line)}
+:root #batchDrop,:root #socialDrop{background:#111b37;border-color:#41619f}
+:root #batchDrop.dragging,:root #socialDrop.dragging{background:#0e2e29;border-color:var(--good)}
+:root .batchItem{background:var(--surface);border-color:var(--line)}
+:root .batchItem img,:root #gradeSources img,:root #socialPreview{background:var(--surface);border-color:var(--line)}
+:root #gradeTable th{background:#1a2750;color:#bfe6ff}
+:root #gradeTable td{border-color:#22305a}
+:root #gradeTable tbody tr:nth-child(even){background:#ffffff05}
+:root #gradeTable .bad{background:#35161f;border-color:#c0566d}
+:root #notice{color:var(--warn)}
+
+/* Student hub */
+:root .hubNote,:root .hubEmpty{background:#111b37;color:#b4c4ee}
+:root .hubNote{border-left:2px solid var(--cyan)}
+:root .hubMetricGrid>div{background:#121c38;border:1px solid var(--line)}
+:root .hubMetricGrid b{color:#bfeaff}
+:root .hubTableWrap,:root .hubItem,:root .hubImportRow,:root .hubLinks a{border-color:var(--line)}
+:root .hubTable th{background:#1a2750;color:#bfe6ff}
+:root .hubTable th,:root .hubTable td{border-color:#22305a}
+:root .hubTable td .hubSlot{background:#1a2f5e;color:#dcebff}
+:root .hubTable td .hubSlot.collision{background:#47241a;color:#ffd0b8}
+:root .hubItem{background:#0f1832}
+:root .hubItem.overdue{border-left:4px solid #ff8a5c}
+:root .hubLinks a{background:#111b37;color:var(--link)}
+/* The whole site is dark now, so the hub-only dark mode switch is redundant. */
+:root [data-hub-action=theme]{display:none}
+
+:root dialog{background:linear-gradient(165deg,#141f3d,#0c1327);color:var(--text);border:1px solid #3a549c;box-shadow:0 0 40px #3150d055,0 24px 80px #000a}
+:root dialog::backdrop{background:#03060fcc;backdrop-filter:blur(4px)}
+:root dialog p,:root dialog .sep{color:var(--muted)}
+:root dialog .sep:before,:root dialog .sep:after{background:var(--line)}
+
+/* Sign-in shell and cloud bar */
+:root #cloud{background:#090e1e;border-bottom:1px solid #2b3d6e;box-shadow:0 1px 0 #38dcff33}
+:root #status,:root #tools p{color:var(--muted)}
+:root #tools summary,:root dialog .sub button{color:var(--link)}
+:root #conflict{color:var(--warn)}
+:root #app{background:var(--bg)}
+:root .mark{background:var(--grad);box-shadow:0 0 20px #38dcff55}
+:root #authError,:root #passwordLinkError,:root .welcome-card #welcomeStatus{color:var(--bad)}
+:root .welcome{background:radial-gradient(ellipse 80% 45% at 50% 30%,#3247c44d,transparent),linear-gradient(#6c8cff12 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#6c8cff12 1px,transparent 1px) 0 0/32px 32px,var(--bg);color:var(--text)}
+:root .welcome-bar,:root .privacy-bar{background:#090e1ef0;border-bottom:1px solid #2b3d6e;box-shadow:0 1px 0 #38dcff33}
+:root .welcome-brand span,:root .privacy-brand span{color:#8fdcff;letter-spacing:.08em}
+:root .welcome-card{background:var(--glow) top/100% 2px no-repeat,linear-gradient(165deg,#141f3df5,#0b1227f5);border-color:#334a8c;box-shadow:0 0 48px #3150d044,0 24px 60px #0008}
+:root .welcome-logo{box-shadow:0 0 28px #38dcff77}
+:root .welcome-card p,:root .welcome-privacy,:root .remember-note,:root .welcome-card #iosStandaloneHint{color:var(--muted)}
+:root .remember-choice{color:var(--text)}
+:root .welcome-card .welcome-google,:root .welcome-card .welcome-google:hover{background:var(--grad);border:1px solid #5c8fff;box-shadow:0 0 22px #3b6cff66}
+:root .welcome-options button{background:transparent;color:var(--link);box-shadow:none}
+
+/* Privacy page */
+:root .privacy-page section{background:var(--glow) top/100% 1px no-repeat,linear-gradient(160deg,#141f3c,#0c1327);border-color:var(--line);box-shadow:0 12px 32px #0006}
+:root .privacy-page .lead{color:#b4c4ee}
+:root .privacy-page h2::before{background:linear-gradient(var(--cyan),var(--violet));box-shadow:0 0 10px #38dcff99}
+:root .privacy-page li+li{border-color:#22305a}
+:root .privacy-page li::marker{color:var(--cyan)}
+:root .privacy-page .back{background:var(--grad);color:#fff;box-shadow:0 0 22px #3b6cff55}
+}
