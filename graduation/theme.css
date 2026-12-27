@@ -136,7 +136,7 @@
 :root dialog .sep:before,:root dialog .sep:after{background:var(--line)}
 
 /* Sign-in shell and cloud bar */
-:root #cloud{background:#090e1e;border-bottom:1px solid #2b3d6e;box-shadow:0 1px 0 #38dcff33}
+:root #cloud{background:#090e1e;border-top:1px solid #2b3d6e;box-shadow:0 -1px 0 #38dcff33}
 :root #status,:root #tools p{color:var(--muted)}
 :root #tools summary,:root dialog .sub button{color:var(--link)}
 :root #conflict{color:var(--warn)}

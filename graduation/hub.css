@@ -53,3 +53,28 @@
 #hubScheduleImport button{min-height:40px}
 @media(max-width:780px){#hubScheduleImport{padding:13px}#hubScheduleImport .hubForm{grid-template-columns:1fr}}
 @media print{#hubScheduleImport{display:none!important}}
+
+/* Weekly timetable: existing technology palette, independent of reference-site styling. */
+.weekControls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.weekControls label{display:flex;align-items:center;gap:6px}
+.weekSwitch{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--line,#dce6ef);border-radius:12px}
+.weekChoice[aria-pressed=true]{background:#226a99;color:white;border-color:#54c8f4}
+.weekDetails{border:1px solid var(--line,#dce6ef);padding:10px 12px;border-radius:10px;margin:10px 0}
+.weekCredit{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line,#dce6ef)}
+.weekStatus{padding:12px;border:1px solid #287e85;background:#113339;color:#a6f5ea;border-radius:10px;margin:12px 0}
+.weekWrap{overflow:auto;max-width:100%;position:relative}
+.weekTable{width:100%;min-width:780px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12px}
+.weekTable.single{min-width:0}
+.weekTable th,.weekTable td{padding:5px;border-right:1px solid var(--line,#dce6ef);border-bottom:1px solid var(--line,#dce6ef);vertical-align:top;text-align:center}
+.weekTable th{background:#182744;color:#bfdeff;font-weight:600}
+.weekTable th:first-child{width:92px;position:sticky;left:0;z-index:2}
+.weekTable th.today{background:#234366;color:#9af5ff}
+.weekTable th small,.weekCourse small{display:block;font-size:11px;line-height:1.3;margin-top:3px}
+.weekTable td{height:56px}
+.weekTable td button.weekAdd,.weekTable td button.weekCourse{width:100%;min-width:0;min-height:46px;margin:0;white-space:normal;padding:6px;overflow-wrap:anywhere}
+.weekTable td button.weekAdd{border:1px dashed transparent;background:transparent;color:#7f9ab9;font-size:19px}
+.weekTable td button.weekAdd:hover,.weekTable td button.weekAdd:focus-visible{border-color:#58b8df;background:#162c48;color:#b5eeff}
+.weekTable td button.weekCourse{display:block;text-align:left;background:#193654;border:1px solid #376e95;color:#edf7ff;border-left:3px solid #56cde9;margin-bottom:3px}
+.weekTable td button.weekCourse.collision{background:#562c31;border-color:#e38574;color:#ffe5d9}
+.weekMobile{display:none}
+@media(max-width:780px){.weekMobile{display:block}.weekControls{gap:6px}.weekChoice{min-height:42px}.weekTable th:first-child{width:82px}}

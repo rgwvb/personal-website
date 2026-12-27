@@ -95,3 +95,46 @@ const assert=require('node:assert/strict'),H=require('./hub-core'),C=require('./
  assert.equal(context.openTab('__proto__'),false);context.storage=null;assert.equal(context.openTab('schedule'),false);assert.equal(renders,1);
  console.log('PASS: student shortcuts open valid tabs without discarding the active view');
 }
+
+// Regression: actual OCR column and retry paths must retain spaces between period codes.
+(async()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync('hub-ui.js','utf8');
+ const start=source.indexOf('async function scheduleListOCR('),end=source.indexOf('async function scheduleImageCanvas(',start);
+ assert(start>=0&&end>start);
+ const ctx={C:H,$:()=>({}),scheduleListColumn:()=>({canvas:{},rowH:96}),scheduleOCRRows:data=>data.rows};
+ vm.createContext(ctx);vm.runInContext(source.slice(start,end),ctx);
+ const rows=[['1161','1161'],['TEST001','TEST002'],['測試甲','測試乙'],['測試師','測試師'],['302 303 304 [X201教室]','無法辨識']];
+ let n=0;
+ const worker={setParameters:async()=>{},recognize:async()=>({data:n<5?{rows:rows[n++]}:{text:'609 610 [205.206教室]'}})};
+ const raw=await ctx.scheduleListOCR({}, {xs:[],ys:[0,96,192]},worker,()=>true);
+ const parsed=H.parseSchedule(raw,{term:'116-1',allowPeriod:true});
+ assert.equal(parsed.warnings.length,0);assert.equal(parsed.records.length,2);
+ assert.equal(parsed.records[0].record.end,'12:00');assert.equal(parsed.records[1].record.end,'18:20');
+ assert.equal(parsed.records[1].record.room,'205.206');
+ assert.equal(H.decodeScheduleCodes('405.406[205.206教室]')[0].room,'205.206');
+ assert.equal(H.decodeScheduleCodes('405406[X201教室]'),null);
+ console.log('PASS: OCR column and retry preserve spaced period codes and numeric room punctuation');
+})().catch(e=>{console.error(e);process.exit(1)});
+
+{
+ const r=(id,name,day,start,end,term='116-1')=>({id,name,day,start,end,room:'X101',teacher:'測試教師',term});
+ const a=r('a','測試甲',1,'08:10','10:00'),b=r('b','測試甲',3,'18:30','19:15'),c=r('c','測試乙',7,'06:20','07:10');
+ const future=r('d','測試甲',1,'08:10','10:00',H.scheduleTerm('116-1',true));
+ const grid=H.timetableRows([a,b,c]);assert.equal(grid.length,17);
+ assert.equal(grid[0].label,'自訂時間');assert.equal(grid[0].days[6][0].id,'c');
+ assert.equal(grid.filter(x=>x.days[0].some(y=>y.id==='a')).length,2);
+ assert.equal(grid.find(x=>x.label==='第 11 節').days[2][0].id,'b');
+ assert.equal(H.timetableRows([]).length,16);assert.equal(H.timetableRows([]).find(x=>x.label.includes('16')).start,'12:10');
+ assert.deepEqual(H.scheduleCredits([a,b,c],[{n:'測試甲',u:3}]),{items:[{name:'測試甲',credits:3},{name:'測試乙',credits:null}],credits:3,unknown:1});
+ assert.equal(H.scheduleCredits([a],[{n:'測試甲',u:3},{n:'測試甲',u:2}]).unknown,1);
+ const v=H.empty();v.schedule=[a,future];assert.deepEqual(H.validate(v),v);assert.equal(H.conflicts(v.schedule).size,0);
+ const fs=require('node:fs'),vm=require('node:vm'),src=fs.readFileSync('hub-ui.js','utf8'),begin=src.indexOf('let scheduleMode='),end=src.indexOf('let importRun=',begin);
+ const esc=v=>String(v).replace(/[<>&"]/g,'_');
+ const ctx={C:H,Intl,Date,days:['一','二','三','四','五','六','日'],context:()=>({year:116,rows:[{n:'測試甲',u:3,t:0,s:2}]}),state:{schedule:[a,b,c,future],plans:[]},$:()=>null,esc,preferredTerm:'116-1',head:()=>'',btn:()=>'',metrics:entries=>JSON.stringify(entries),list:items=>items.join(''),line:(_k,r)=>r.name,note:()=>''};
+ vm.createContext(ctx);vm.runInContext(src.slice(begin,end)+'\nthis.renderSchedule=schedule;',ctx);
+ const html=ctx.renderSchedule();assert.match(html,/weekTable/);assert.match(html,/3 學分/);assert.match(html,/data-hub-action="slot:1:/);assert.match(html,/data-hub-action="edit:schedule:a"/);
+ const planned=vm.runInContext("scheduleMode=true;scheduleSelection='規劃/116-1';schedule()",ctx);assert.match(planned,/edit:schedule:d/);assert.doesNotMatch(planned,/edit:schedule:a/);
+ const daily=vm.runInContext("scheduleView='list';scheduleFilter='day';scheduleDay=1;schedule()",ctx);assert.doesNotMatch(daily,/weekTable/);assert.match(daily,/每日課程/);
+ const shell=fs.readFileSync('index.html','utf8');assert(shell.indexOf('<iframe id="app"')<shell.indexOf('<section id="cloud"'));
+ console.log('PASS: weekly grid, custom hours, credit de-duplication, private plan isolation, daily view and bottom sync toolbar');
+}
